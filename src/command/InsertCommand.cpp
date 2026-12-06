@@ -22,7 +22,7 @@ void InsertCommand::undo() {
         return;
     }
 
-    // É¾³ı¸Õ¸Õ²åÈëµÄÎÄ±¾
+    // åˆ é™¤åˆšåˆšæ’å…¥çš„æ–‡æœ¬
     editor.remove(
         line,
         column,

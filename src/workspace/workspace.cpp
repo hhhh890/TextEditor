@@ -1,13 +1,16 @@
 
-#include "workspace/Workspace.h"
+#include "workspace/workspace.h"
 
 #include "core/EditorFactory.h"
+#include "encoding/TextCodec.h"
 #include "xml/IXmlEditor.h"
-#include "workspace/WorkspaceConfig.h"
+#include "workspace/workspaceConfig.h"
 #include "filesystem/FileSystemBuilder.h"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
+#include <sstream>
 #include <stdexcept>
 #include <utility>
 #include <iostream>
@@ -27,67 +30,99 @@ std::filesystem::path Workspace::resolvePath(
     return std::filesystem::absolute(resolved).lexically_normal();
 }
 
-// ´´½¨Ò»¸ö´øĞŞ¸Ä×´Ì¬¸ú×Ù¹¦ÄÜµÄ±à¼­Æ÷
+// åˆ›å»ºä¸€ä¸ªå¸¦ä¿®æ”¹çŠ¶æ€è·Ÿè¸ªåŠŸèƒ½çš„ç¼–è¾‘å™¨
 std::unique_ptr<IEditor> Workspace::createEditor(
-    const std::filesystem::path& path
+    const std::filesystem::path& path,
+    AccessMode mode
 ) {
-    return EditorFactory::create(path);
+    return EditorFactory::create(path, mode);
 }
 
-// ¸üĞÂÎÄ¼şµÄ×î½üÊ¹ÓÃË³Ğò
+// æ›´æ–°æ–‡ä»¶çš„æœ€è¿‘ä½¿ç”¨é¡ºåº
 void Workspace::updateRecentFiles(const std::string& filename) {
-    // Èç¹ûÎÄ¼şÒÑ¾­´æÔÚÓÚ×î½üÊ¹ÓÃÁĞ±íÖĞ£¬ÏÈÉ¾³ı¾É¼ÇÂ¼
+    // å¦‚æœæ–‡ä»¶å·²ç»å­˜åœ¨äºæœ€è¿‘ä½¿ç”¨åˆ—è¡¨ä¸­ï¼Œå…ˆåˆ é™¤æ—§è®°å½•
     recentFiles.erase(
         std::remove(recentFiles.begin(), recentFiles.end(), filename),
         recentFiles.end()
     );
 
-    // ½«µ±Ç°ÎÄ¼ş·Åµ½ÁĞ±í×îÇ°Ãæ
+    // å°†å½“å‰æ–‡ä»¶æ”¾åˆ°åˆ—è¡¨æœ€å‰é¢
     recentFiles.insert(recentFiles.begin(), filename);
 }
 
-// ¼ÓÔØÎÄ¼ş
-void Workspace::load(const std::string& filename) {
+// åŠ è½½æ–‡ä»¶
+void Workspace::load(const std::string& filename, AccessMode mode) {
     const std::string path = resolvePath(filename).string();
 
-    // Èç¹ûÎÄ¼şÒÑ¾­´ò¿ª£¬Ö±½ÓÇĞ»»¹ıÈ¥
+    // å¦‚æœæ–‡ä»¶å·²ç»æ‰“å¼€ï¼Œç›´æ¥åˆ‡æ¢è¿‡å»ï¼›ä½†æ‰“å¼€æ¨¡å¼ä¸åŒæ—¶å¿…é¡»æ˜ç¡®æ‹’ç»ï¼Œ
+    // å¦åˆ™åªè¯»å®ä¾‹ä¼šè¢«é™é»˜å¤ç”¨
     auto existing = editors.find(path);
 
     if (existing != editors.end()) {
+        const bool openedReadOnly = existing->second->isReadOnly();
+        if (openedReadOnly != (mode == AccessMode::ReadOnly)) {
+            throw std::runtime_error(
+                "æ–‡ä»¶å·²ç»ä»¥å¦ä¸€ç§æ¨¡å¼æ‰“å¼€ï¼Œè¯·å…ˆ closeï¼š" + path
+            );
+        }
+
         activeFile = path;
         updateRecentFiles(path);
         return;
     }
 
-    // ÎÄ¼ş±ØĞëÒÑ¾­´æÔÚ£»ĞÂ½¨ÎÄ¼şÇëÊ¹ÓÃ init£¬²»ÔÙ¾²Ä¬´ò¿ªÒ»¸ö¿ÕÎÄµµ
+    // æ–‡ä»¶å¿…é¡»å·²ç»å­˜åœ¨ï¼›æ–°å»ºæ–‡ä»¶è¯·ä½¿ç”¨ initï¼Œä¸å†é™é»˜æ‰“å¼€ä¸€ä¸ªç©ºæ–‡æ¡£
     if (!std::filesystem::exists(path)) {
-        throw std::runtime_error("ÎÄ¼ş²»´æÔÚ£º" + path);
+        throw std::runtime_error("æ–‡ä»¶ä¸å­˜åœ¨ï¼š" + path);
     }
 
-    std::unique_ptr<IEditor> editor = createEditor(path);
+    std::unique_ptr<IEditor> editor = createEditor(path, mode);
 
     std::ifstream input(path);
 
     if (!input.is_open()) {
-        throw std::runtime_error("ÎŞ·¨´ò¿ªÎÄ¼ş£º" + path);
+        throw std::runtime_error("æ— æ³•æ‰“å¼€æ–‡ä»¶ï¼š" + path);
     }
 
-    editor->load(input);
+    // æ–‡ä»¶å­—èŠ‚åœ¨è¿›å…¥ç¼–è¾‘å™¨ä¹‹å‰ç»Ÿä¸€å½’ä¸€æˆ UTF-8ï¼š
+    // ç¼–è¾‘å™¨ã€å‘½ä»¤å±‚å’Œå°†æ¥çš„ GUI æ¸²æŸ“éƒ½åªéœ€è¦é¢å¯¹ä¸€ç§ç¼–ç ã€‚
+    const std::string raw(
+        (std::istreambuf_iterator<char>(input)),
+        std::istreambuf_iterator<char>()
+    );
 
-    // ÎÄ¼ş¼ÓÔØÍê³É£¬±ê¼ÇÎªÎ´ĞŞ¸Ä
+    if (input.bad()) {
+        throw std::runtime_error("è¯»å–æ–‡ä»¶å¤±è´¥ï¼š" + path);
+    }
+
+    std::string normalized;
+
+    try {
+        normalized = TextCodec::toUtf8(raw);
+    }
+    catch (const std::exception& error) {
+        throw std::runtime_error(
+            "æ— æ³•è¯†åˆ«æ–‡ä»¶ç¼–ç ï¼ˆ" + path + "ï¼‰ï¼š" + error.what()
+        );
+    }
+
+    std::istringstream decoded(normalized);
+    editor->load(decoded);
+
+    // æ–‡ä»¶åŠ è½½å®Œæˆï¼Œæ ‡è®°ä¸ºæœªä¿®æ”¹
     editor->markSaved();
 
-    // ÎªÕâ¸öÎÄ¼ş´´½¨¶ÀÁ¢µÄ Undo/Redo ÀúÊ·¹ÜÀíÆ÷
+    // ä¸ºè¿™ä¸ªæ–‡ä»¶åˆ›å»ºç‹¬ç«‹çš„ Undo/Redo å†å²ç®¡ç†å™¨
     auto history = std::make_unique<HistoryManager>();
 
-    // ½«±à¼­Æ÷ºÍÀúÊ·¹ÜÀíÆ÷½»¸ø Workspace ¹ÜÀí
+    // å°†ç¼–è¾‘å™¨å’Œå†å²ç®¡ç†å™¨äº¤ç»™ Workspace ç®¡ç†
     editors.emplace(path, std::move(editor));
     histories.emplace(path, std::move(history));
 
-    // ÉèÖÃµ±Ç°»î¶¯ÎÄ¼ş
+    // è®¾ç½®å½“å‰æ´»åŠ¨æ–‡ä»¶
     activeFile = path;
 
-    // ¸üĞÂ×î½üÊ¹ÓÃË³Ğò
+    // æ›´æ–°æœ€è¿‘ä½¿ç”¨é¡ºåº
     updateRecentFiles(path);
 }
 
@@ -96,25 +131,25 @@ void Workspace::init(const std::string& filename) {
     const std::string pathKey = path.string();
 
     if (editors.find(pathKey) != editors.end()) {
-        throw std::runtime_error("ÎÄ¼şÒÑ¾­´ò¿ª£º" + pathKey);
+        throw std::runtime_error("æ–‡ä»¶å·²ç»æ‰“å¼€ï¼š" + pathKey);
     }
 
     std::error_code ec;
 
     if (std::filesystem::exists(path, ec)) {
-        throw std::runtime_error("ÎÄ¼şÒÑ´æÔÚ£º" + path.string());
+        throw std::runtime_error("æ–‡ä»¶å·²å­˜åœ¨ï¼š" + path.string());
     }
 
     if (ec) {
         throw std::filesystem::filesystem_error(
-            "ÎŞ·¨¼ì²éÎÄ¼şÂ·¾¶",
+            "æ— æ³•æ£€æŸ¥æ–‡ä»¶è·¯å¾„",
             path,
             ec
         );
     }
 
     if (EditorFactory::isXmlFile(path)) {
-        std::unique_ptr<IEditor> editor = createEditor(path);
+        std::unique_ptr<IEditor> editor = createEditor(path, AccessMode::ReadWrite);
         auto* xmlEditor = dynamic_cast<IXmlEditor*>(editor.get());
         if (!xmlEditor) {
             throw std::logic_error(
@@ -132,7 +167,7 @@ void Workspace::init(const std::string& filename) {
         return;
     }
 
-    // È·±£¸¸Ä¿Â¼´æÔÚ£¬·ñÔòÊ×´ÎÔËĞĞÊ±»á´´½¨Ê§°Ü
+    // ç¡®ä¿çˆ¶ç›®å½•å­˜åœ¨ï¼Œå¦åˆ™é¦–æ¬¡è¿è¡Œæ—¶ä¼šåˆ›å»ºå¤±è´¥
     std::error_code createEc;
     std::filesystem::create_directories(path.parent_path(), createEc);
 
@@ -142,56 +177,82 @@ void Workspace::init(const std::string& filename) {
     );
 
     if (!output.is_open()) {
-        throw std::runtime_error("ÎŞ·¨´´½¨ÎÄ¼ş£º" + path.string());
+        throw std::runtime_error("æ— æ³•åˆ›å»ºæ–‡ä»¶ï¼š" + path.string());
     }
 
     output.close();
 
     if (!output) {
-        throw std::runtime_error("´´½¨ÎÄ¼şÊ§°Ü£º" + path.string());
+        throw std::runtime_error("åˆ›å»ºæ–‡ä»¶å¤±è´¥ï¼š" + path.string());
     }
 
     load(pathKey);
 }
 
-// ±£´æÖ¸¶¨ÎÄ¼ş
+// ä¿å­˜æŒ‡å®šæ–‡ä»¶
 void Workspace::save(const std::string& filename) {
     const std::string path = resolvePath(filename).string();
     auto it = editors.find(path);
 
     if (it == editors.end()) {
-        throw std::runtime_error("ÎÄ¼şÉĞÎ´´ò¿ª£º" + path);
+        throw std::runtime_error("æ–‡ä»¶å°šæœªæ‰“å¼€ï¼š" + path);
     }
 
-    // È·±£¸¸Ä¿Â¼´æÔÚ£¬·ñÔò±£´æµ½ĞÂÄ¿Â¼Ê±»áÊ§°Ü
+    // åªè¯»æ–‡ä»¶å¿…é¡»åœ¨ç¢°ç£ç›˜ä¹‹å‰å°±æ‹’ç»ï¼Œå¦åˆ™æˆªæ–­æ“ä½œä¼šå…ˆæ¯æ‰åŸæ–‡ä»¶
+    if (it->second->isReadOnly()) {
+        throw std::runtime_error("æ–‡ä»¶ä»¥åªè¯»æ–¹å¼æ‰“å¼€ï¼Œæ— æ³•ä¿å­˜ï¼š" + path);
+    }
+
+    // ç¡®ä¿çˆ¶ç›®å½•å­˜åœ¨ï¼Œå¦åˆ™ä¿å­˜åˆ°æ–°ç›®å½•æ—¶ä¼šå¤±è´¥
     std::error_code createEc;
     std::filesystem::create_directories(
         std::filesystem::path(path).parent_path(),
         createEc
     );
 
+    // å…ˆå†™ä¸´æ—¶æ–‡ä»¶å†æ”¹åï¼šä»»ä½•å†™å…¥å¤±è´¥éƒ½ä¸ä¼šç ´ååŸæ–‡ä»¶
+    const std::string tempPath = path + ".tmp";
     std::ofstream output(
-        path,
+        tempPath,
         std::ios::out | std::ios::trunc | std::ios::binary
     );
 
     if (!output.is_open()) {
-        throw std::runtime_error("ÎŞ·¨±£´æÎÄ¼ş£º" + path);
+        throw std::runtime_error("æ— æ³•ä¿å­˜æ–‡ä»¶ï¼š" + tempPath);
     }
 
-    it->second->save(output);
+    try {
+        it->second->save(output);
+    }
+    catch (...) {
+        output.close();
+        std::error_code cleanupEc;
+        std::filesystem::remove(tempPath, cleanupEc);
+        throw;
+    }
 
     output.close();
 
     if (!output) {
-        throw std::runtime_error("Ğ´ÈëÎÄ¼şÊ§°Ü£º" + path);
+        std::error_code cleanupEc;
+        std::filesystem::remove(tempPath, cleanupEc);
+        throw std::runtime_error("å†™å…¥æ–‡ä»¶å¤±è´¥ï¼š" + tempPath);
     }
 
-    // ±£´æ³É¹¦ºó£¬Çå³ıĞŞ¸Ä×´Ì¬
+    std::error_code renameEc;
+    std::filesystem::rename(tempPath, path, renameEc);
+
+    if (renameEc) {
+        std::error_code cleanupEc;
+        std::filesystem::remove(tempPath, cleanupEc);
+        throw std::runtime_error("æ›¿æ¢æ–‡ä»¶å¤±è´¥ï¼š" + path);
+    }
+
+    // ä¿å­˜æˆåŠŸåï¼Œæ¸…é™¤ä¿®æ”¹çŠ¶æ€
     it->second->markSaved();
 }
 
-// ±£´æËùÓĞÒÑ¾­´ò¿ªµÄÎÄ¼ş
+// ä¿å­˜æ‰€æœ‰å·²ç»æ‰“å¼€çš„æ–‡ä»¶
 void Workspace::saveAll() {
     for (const auto& item : editors) {
         save(item.first);
@@ -199,7 +260,7 @@ void Workspace::saveAll() {
 }
 
 
-// ¹Ø±ÕÎÄ¼ş
+// å…³é—­æ–‡ä»¶
 bool Workspace::close(
     const std::string& filename,
     bool discardChanges
@@ -208,25 +269,25 @@ bool Workspace::close(
     auto it = editors.find(path);
 
     if (it == editors.end()) {
-        throw std::runtime_error("ÎÄ¼şÉĞÎ´´ò¿ª£º" + path);
+        throw std::runtime_error("æ–‡ä»¶å°šæœªæ‰“å¼€ï¼š" + path);
     }
 
-    // Èç¹ûÎÄ¼şÓĞÎ´±£´æµÄĞŞ¸Ä£¬ÇÒ²»ÔÊĞíÖ±½Ó·ÅÆú£¬Ôò¾Ü¾ø¹Ø±Õ
+    // å¦‚æœæ–‡ä»¶æœ‰æœªä¿å­˜çš„ä¿®æ”¹ï¼Œä¸”ä¸å…è®¸ç›´æ¥æ”¾å¼ƒï¼Œåˆ™æ‹’ç»å…³é—­
     if (it->second->isModified() && !discardChanges) {
         return false;
     }
 
-    // ´ÓÎÄ¼ş¹ÜÀí±íºÍÀúÊ·¼ÇÂ¼±íÖĞÒÆ³ı
+    // ä»æ–‡ä»¶ç®¡ç†è¡¨å’Œå†å²è®°å½•è¡¨ä¸­ç§»é™¤
     editors.erase(it);
     histories.erase(path);
 
-    // ´Ó×î½üÊ¹ÓÃÁĞ±íÖĞÒÆ³ı
+    // ä»æœ€è¿‘ä½¿ç”¨åˆ—è¡¨ä¸­ç§»é™¤
     recentFiles.erase(
         std::remove(recentFiles.begin(), recentFiles.end(), path),
         recentFiles.end()
     );
 
-    // Èç¹û¹Ø±ÕµÄÊÇµ±Ç°»î¶¯ÎÄ¼ş£¬ÇĞ»»µ½×î½üÊ¹ÓÃµÄÎÄ¼ş
+    // å¦‚æœå…³é—­çš„æ˜¯å½“å‰æ´»åŠ¨æ–‡ä»¶ï¼Œåˆ‡æ¢åˆ°æœ€è¿‘ä½¿ç”¨çš„æ–‡ä»¶
     if (activeFile == path) {
         if (!recentFiles.empty()) {
             activeFile = recentFiles.front();
@@ -239,19 +300,19 @@ bool Workspace::close(
     return true;
 }
 
-// ÉèÖÃµ±Ç°»î¶¯ÎÄ¼ş
+// è®¾ç½®å½“å‰æ´»åŠ¨æ–‡ä»¶
 void Workspace::setActiveFile(const std::string& filename) {
     const std::string path = resolvePath(filename).string();
 
     if (editors.find(path) == editors.end()) {
-        throw std::runtime_error("ÎÄ¼şÉĞÎ´´ò¿ª£º" + path);
+        throw std::runtime_error("æ–‡ä»¶å°šæœªæ‰“å¼€ï¼š" + path);
     }
 
     activeFile = path;
     updateRecentFiles(path);
 }
 
-// »ñÈ¡µ±Ç°»î¶¯±à¼­Æ÷
+// è·å–å½“å‰æ´»åŠ¨ç¼–è¾‘å™¨
 IEditor* Workspace::getActiveEditor() {
     if (activeFile.empty()) {
         return nullptr;
@@ -260,7 +321,7 @@ IEditor* Workspace::getActiveEditor() {
     return getEditor(activeFile);
 }
 
-// »ñÈ¡Ö¸¶¨ÎÄ¼şµÄ±à¼­Æ÷
+// è·å–æŒ‡å®šæ–‡ä»¶çš„ç¼–è¾‘å™¨
 IEditor* Workspace::getEditor(const std::string& filename) {
     const std::string path = resolvePath(filename).string();
     auto it = editors.find(path);
@@ -272,7 +333,7 @@ IEditor* Workspace::getEditor(const std::string& filename) {
     return it->second.get();
 }
 
-// »ñÈ¡Ö¸¶¨ÎÄ¼şµÄÀúÊ·¹ÜÀíÆ÷
+// è·å–æŒ‡å®šæ–‡ä»¶çš„å†å²ç®¡ç†å™¨
 HistoryManager* Workspace::getHistoryManager(const std::string& filename) {
     const std::string path = resolvePath(filename).string();
     auto it = histories.find(path);
@@ -284,28 +345,28 @@ HistoryManager* Workspace::getHistoryManager(const std::string& filename) {
     return it->second.get();
 }
 
-// ÏÔÊ¾ÒÑ¾­´ò¿ªµÄÎÄ¼ş
+// æ˜¾ç¤ºå·²ç»æ‰“å¼€çš„æ–‡ä»¶
 void Workspace::listEditors() const {
     if (editors.empty()) {
-        std::cout << "µ±Ç°Ã»ÓĞ´ò¿ªµÄÎÄ¼ş¡£\n";
+        std::cout << "å½“å‰æ²¡æœ‰æ‰“å¼€çš„æ–‡ä»¶ã€‚\n";
         return;
     }
 
-    std::cout << "µ±Ç°´ò¿ªµÄÎÄ¼ş£º\n";
+    std::cout << "å½“å‰æ‰“å¼€çš„æ–‡ä»¶ï¼š\n";
 
     for (const auto& item : editors) {
         std::cout << (item.first == activeFile ? "* " : "  ")
                   << item.first;
 
         if (item.second->isModified()) {
-            std::cout << " [ÒÑĞŞ¸Ä]";
+            std::cout << " [å·²ä¿®æ”¹]";
         }
 
         std::cout << '\n';
     }
 }
 
-// »ñÈ¡µ±Ç°»î¶¯ÎÄ¼şÃû
+// è·å–å½“å‰æ´»åŠ¨æ–‡ä»¶å
 const std::string& Workspace::getActiveFile() const {
     return activeFile;
 }
@@ -317,13 +378,13 @@ void Workspace::executeCommand(
     const std::string path = resolvePath(filename).string();
 
     if (editors.find(path) == editors.end()) {
-        throw std::runtime_error("ÎÄ¼şÉĞÎ´´ò¿ª£º" + path);
+        throw std::runtime_error("æ–‡ä»¶å°šæœªæ‰“å¼€ï¼š" + path);
     }
 
     auto history = histories.find(path);
 
     if (history == histories.end()) {
-        throw std::runtime_error("ÎÄ¼şµÄÀúÊ·¹ÜÀíÆ÷²»´æÔÚ£º" + path);
+        throw std::runtime_error("æ–‡ä»¶çš„å†å²ç®¡ç†å™¨ä¸å­˜åœ¨ï¼š" + path);
     }
 
     history->second->executeCommand(std::move(command));
@@ -334,7 +395,7 @@ void Workspace::undo(const std::string& filename) {
     auto history = histories.find(path);
 
     if (history == histories.end()) {
-        throw std::runtime_error("ÎÄ¼şÉĞÎ´´ò¿ª»òÀúÊ·¹ÜÀíÆ÷²»´æÔÚ£º" + path);
+        throw std::runtime_error("æ–‡ä»¶å°šæœªæ‰“å¼€æˆ–å†å²ç®¡ç†å™¨ä¸å­˜åœ¨ï¼š" + path);
     }
 
     history->second->undo();
@@ -344,32 +405,32 @@ void Workspace::redo(const std::string& filename) {
     auto history = histories.find(path);
 
     if (history == histories.end()) {
-        throw std::runtime_error("ÎÄ¼şÉĞÎ´´ò¿ª»òÀúÊ·¹ÜÀíÆ÷²»´æÔÚ£º" + path);
+        throw std::runtime_error("æ–‡ä»¶å°šæœªæ‰“å¼€æˆ–å†å²ç®¡ç†å™¨ä¸å­˜åœ¨ï¼š" + path);
     }
 
     history->second->redo();
 }
 
-// Ö´ĞĞµ±Ç°»î¶¯ÎÄ¼şµÄÃüÁî
+// æ‰§è¡Œå½“å‰æ´»åŠ¨æ–‡ä»¶çš„å‘½ä»¤
 void Workspace::executeActiveCommand(std::unique_ptr<ICommand> command) {
     if (activeFile.empty()) {
-        throw std::runtime_error("µ±Ç°Ã»ÓĞ»î¶¯ÎÄ¼ş");
+        throw std::runtime_error("å½“å‰æ²¡æœ‰æ´»åŠ¨æ–‡ä»¶");
     }
     executeCommand(activeFile, std::move(command));
 }
 
-// ³·Ïúµ±Ç°»î¶¯ÎÄ¼şµÄ×î½üÒ»´Î±à¼­
+// æ’¤é”€å½“å‰æ´»åŠ¨æ–‡ä»¶çš„æœ€è¿‘ä¸€æ¬¡ç¼–è¾‘
 void Workspace::undoActive() {
     if (activeFile.empty()) {
-        throw std::runtime_error("µ±Ç°Ã»ÓĞ»î¶¯ÎÄ¼ş");
+        throw std::runtime_error("å½“å‰æ²¡æœ‰æ´»åŠ¨æ–‡ä»¶");
     }
     undo(activeFile);
 }
 
-// ÖØ×öµ±Ç°»î¶¯ÎÄ¼ş×î½üÒ»´Î³·ÏúµÄ±à¼­
+// é‡åšå½“å‰æ´»åŠ¨æ–‡ä»¶æœ€è¿‘ä¸€æ¬¡æ’¤é”€çš„ç¼–è¾‘
 void Workspace::redoActive() {
     if (activeFile.empty()) {
-        throw std::runtime_error("µ±Ç°Ã»ÓĞ»î¶¯ÎÄ¼ş");
+        throw std::runtime_error("å½“å‰æ²¡æœ‰æ´»åŠ¨æ–‡ä»¶");
     }
     redo(activeFile);
 }

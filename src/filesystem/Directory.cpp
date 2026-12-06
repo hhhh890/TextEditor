@@ -15,7 +15,7 @@ void Directory::add(
     std::unique_ptr<FileSystemComponent> component
 ) {
     if (!component) {
-        throw std::invalid_argument("×é¼ş²»ÄÜÎª¿Õ");
+        throw std::invalid_argument("ç»„ä»¶ä¸èƒ½ä¸ºç©º");
     }
 
     children.push_back(std::move(component));
@@ -30,11 +30,11 @@ void Directory::display(
     bool isLast
 ) const {
     std::cout << prefix
-              << (isLast ? "©¸©¤©¤ " : "©À©¤©¤ ")
+              << (isLast ? "â””â”€â”€ " : "â”œâ”€â”€ ")
               << name << '\n';
 
     std::string nextPrefix =
-        prefix + (isLast ? "    " : "©¦   ");
+        prefix + (isLast ? "    " : "â”‚   ");
 
     for (std::size_t i = 0; i < children.size(); ++i) {
         bool childIsLast = (i == children.size() - 1);

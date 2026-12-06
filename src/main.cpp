@@ -1,4 +1,4 @@
-#include "workspace/Workspace.h"
+#include "workspace/workspace.h"
 
 #include "command/AppendCommand.h"
 #include "command/InsertCommand.h"
@@ -15,6 +15,16 @@
 #include <sstream>
 #include <string>
 #include <stdexcept>
+
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
 static std::string readPathArgument(std::istringstream& input) {
     std::string path;
@@ -63,12 +73,19 @@ static std::string readOptionalQuotedText(std::istringstream& input) {
 }
 
 int main() {
+#ifdef _WIN32
+    // æ–‡æ¡£åœ¨å†…å­˜ä¸­ç»Ÿä¸€ä¸º UTF-8ï¼Œæ§åˆ¶å°è¾“å…¥è¾“å‡ºä¹Ÿå¿…é¡»åˆ‡åˆ° UTF-8ï¼Œ
+    // å¦åˆ™ä¸­æ–‡ä¼šæŒ‰ 936 è§£é‡Šæˆä¹±ç ã€‚
+    SetConsoleCP(CP_UTF8);
+    SetConsoleOutputCP(CP_UTF8);
+#endif
+
     Workspace workspace;
 
     std::string input;
 
-    std::cout << "===== ¶àÎÄ¼şÎÄ±¾±à¼­Æ÷ =====\n";
-    std::cout << "ÊäÈë help ²é¿´ÃüÁî\n";
+    std::cout << "===== å¤šæ–‡ä»¶æ–‡æœ¬ç¼–è¾‘å™¨ =====\n";
+    std::cout << "è¾“å…¥ help æŸ¥çœ‹å‘½ä»¤\n";
 
     while (true) {
         std::cout << "\n> ";
@@ -89,17 +106,17 @@ int main() {
             else if (command == "help") {
                 std::cout << "init <path>\nedit <path>\nclose <path>\ndir-tree [path]\n";
                 std::cout
-                    << "load ÎÄ¼şÃû\n"
-                    << "init ÎÄ¼şÃû\n"
-                    << "edit ÎÄ¼şÃû\n"
-                    << "close ÎÄ¼şÃû\n"
+                    << "load æ–‡ä»¶å\n"
+                    << "init æ–‡ä»¶å\n"
+                    << "edit æ–‡ä»¶å\n"
+                    << "close æ–‡ä»¶å\n"
                     << "editor-list (list)\n"
-                    << "dir-tree [Â·¾¶]\n"
-                    << "save ÎÄ¼şÃû\n"
-                    << "append ÎÄ±¾\n"
-                    << "insert ĞĞ ÁĞ ÎÄ±¾\n"
-                    << "delete ĞĞ ÁĞ ³¤¶È\n"
-                    << "replace ĞĞ ÁĞ ³¤¶È ÎÄ±¾\n"
+                    << "dir-tree [è·¯å¾„]\n"
+                    << "save æ–‡ä»¶å\n"
+                    << "append æ–‡æœ¬\n"
+                    << "insert è¡Œ åˆ— æ–‡æœ¬\n"
+                    << "delete è¡Œ åˆ— é•¿åº¦\n"
+                    << "replace è¡Œ åˆ— é•¿åº¦ æ–‡æœ¬\n"
                     << "show\n"
                     << "insert-before <tag> <newId> <targetId> [\"text\"]\n"
                     << "append-child <tag> <newId> <parentId> [\"text\"]\n"
@@ -109,6 +126,7 @@ int main() {
                     << "undo\n"
                     << "redo\n"
                     << "list\n"
+                    << "readonly <path>\n"
                     << "exit\n";
             }
 
@@ -127,11 +145,11 @@ int main() {
                 const std::string filename = readPathArgument(iss);
 
                 if (filename.empty()) {
-                    throw std::runtime_error("ÇëÊäÈëÎÄ¼şÃû");
+                    throw std::runtime_error("è¯·è¾“å…¥æ–‡ä»¶å");
                 }
 
                 workspace.load(filename);
-                std::cout << "ÎÄ¼şÒÑ´ò¿ª£º" << filename << '\n';
+                std::cout << "æ–‡ä»¶å·²æ‰“å¼€ï¼š" << filename << '\n';
             }
 
             else if (command == "save") {
@@ -142,11 +160,11 @@ int main() {
                 }
 
                 if (filename.empty()) {
-                    throw std::runtime_error("Ã»ÓĞ»î¶¯ÎÄ¼ş");
+                    throw std::runtime_error("æ²¡æœ‰æ´»åŠ¨æ–‡ä»¶");
                 }
 
                 workspace.save(filename);
-                std::cout << "±£´æ³É¹¦\n";
+                std::cout << "ä¿å­˜æˆåŠŸ\n";
             }
 
             else if (command == "edit") {
@@ -157,6 +175,17 @@ int main() {
 
                 workspace.setActiveFile(filename);
                 std::cout << "Active file: "
+                          << workspace.getActiveFile() << '\n';
+            }
+
+            else if (command == "readonly") {
+                const std::string filename = readPathArgument(iss);
+                if (filename.empty()) {
+                    throw std::runtime_error("A file path is required.");
+                }
+
+                workspace.load(filename, AccessMode::ReadOnly);
+                std::cout << "Opened read-only: "
                           << workspace.getActiveFile() << '\n';
             }
 
@@ -179,7 +208,7 @@ int main() {
                 IEditor* editor = workspace.getActiveEditor();
 
                 if (!editor) {
-                    throw std::runtime_error("ÏÈ´ò¿ªÎÄ¼ş");
+                    throw std::runtime_error("å…ˆæ‰“å¼€æ–‡ä»¶");
                 }
                 ITextEditor& textEditor = requireTextEditor(editor);
 
@@ -190,21 +219,21 @@ int main() {
                     std::make_unique<AppendCommand>(textEditor, text)
                 );
 
-                std::cout << "Ìí¼Ó³É¹¦\n";
+                std::cout << "æ·»åŠ æˆåŠŸ\n";
             }
 
             else if (command == "insert") {
                 IEditor* editor = workspace.getActiveEditor();
 
                 if (!editor) {
-                    throw std::runtime_error("ÏÈ´ò¿ªÎÄ¼ş");
+                    throw std::runtime_error("å…ˆæ‰“å¼€æ–‡ä»¶");
                 }
                 ITextEditor& textEditor = requireTextEditor(editor);
 
                 int line, column;
 
                 if (!(iss >> line >> column)) {
-                    throw std::runtime_error("¸ñÊ½´íÎó£ºinsert ĞĞ ÁĞ ÎÄ±¾");
+                    throw std::runtime_error("æ ¼å¼é”™è¯¯ï¼šinsert è¡Œ åˆ— æ–‡æœ¬");
                 }
 
                 std::string text;
@@ -216,14 +245,14 @@ int main() {
                     )
                 );
 
-                std::cout << "²åÈë³É¹¦\n";
+                std::cout << "æ’å…¥æˆåŠŸ\n";
             }
 
             else if (command == "delete") {
                 IEditor* editor = workspace.getActiveEditor();
 
                 if (!editor) {
-                    throw std::runtime_error("ÏÈ´ò¿ªÎÄ¼ş");
+                    throw std::runtime_error("å…ˆæ‰“å¼€æ–‡ä»¶");
                 }
 
                 if (auto* xmlEditor = dynamic_cast<IXmlEditor*>(editor)) {
@@ -254,21 +283,21 @@ int main() {
                     );
                 }
 
-                std::cout << "É¾³ı³É¹¦\n";
+                std::cout << "åˆ é™¤æˆåŠŸ\n";
             }
 
             else if (command == "replace") {
                 IEditor* editor = workspace.getActiveEditor();
 
                 if (!editor) {
-                    throw std::runtime_error("ÏÈ´ò¿ªÎÄ¼ş");
+                    throw std::runtime_error("å…ˆæ‰“å¼€æ–‡ä»¶");
                 }
                 ITextEditor& textEditor = requireTextEditor(editor);
 
                 int line, column, length;
 
                 if (!(iss >> line >> column >> length)) {
-                    throw std::runtime_error("¸ñÊ½´íÎó£ºreplace ĞĞ ÁĞ ³¤¶È ÎÄ±¾");
+                    throw std::runtime_error("æ ¼å¼é”™è¯¯ï¼šreplace è¡Œ åˆ— é•¿åº¦ æ–‡æœ¬");
                 }
 
                 std::string text;
@@ -279,7 +308,7 @@ int main() {
                         textEditor, line, column, length, text
                     )
                 );
-                std::cout << "Ìæ»»³É¹¦\n";
+                std::cout << "æ›¿æ¢æˆåŠŸ\n";
             }
 
             else if (command == "insert-before" ||
@@ -380,7 +409,7 @@ int main() {
                 IEditor* editor = workspace.getActiveEditor();
 
                 if (!editor) {
-                    throw std::runtime_error("ÏÈ´ò¿ªÎÄ¼ş");
+                    throw std::runtime_error("å…ˆæ‰“å¼€æ–‡ä»¶");
                 }
 
                 requireTextEditor(editor);
@@ -396,18 +425,18 @@ int main() {
                     root->display("", true);
                 }
                 catch (const std::exception& e) {
-                    std::cerr << "Ä¿Â¼Ê÷ÏÔÊ¾Ê§°Ü£º" << e.what() << '\n';
+                    std::cerr << "ç›®å½•æ ‘æ˜¾ç¤ºå¤±è´¥ï¼š" << e.what() << '\n';
                 }
             }
 
             else if (command == "undo") {
                 workspace.undoActive();
-                std::cout << "³·ÏúÍê³É\n";
+                std::cout << "æ’¤é”€å®Œæˆ\n";
             }
 
             else if (command == "redo") {
                 workspace.redoActive();
-                std::cout << "ÖØ×öÍê³É\n";
+                std::cout << "é‡åšå®Œæˆ\n";
             }
 
             else if (command == "list" || command == "editor-list") {
@@ -415,15 +444,15 @@ int main() {
             }
 
             else {
-                std::cout << "Î´ÖªÃüÁî£¬ÊäÈë help ²é¿´°ïÖú\n";
+                std::cout << "æœªçŸ¥å‘½ä»¤ï¼Œè¾“å…¥ help æŸ¥çœ‹å¸®åŠ©\n";
             }
         }
         catch (const std::exception& e) {
-            std::cout << "´íÎó£º" << e.what() << '\n';
+            std::cout << "é”™è¯¯ï¼š" << e.what() << '\n';
         }
     }
 
-    std::cout << "±à¼­Æ÷ÒÑÍË³ö\n";
+    std::cout << "ç¼–è¾‘å™¨å·²é€€å‡º\n";
 
     return 0;
 }

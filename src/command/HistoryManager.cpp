@@ -6,13 +6,13 @@ void HistoryManager::executeCommand(
     std::unique_ptr<ICommand> command
 ) {
     if (!command) {
-        throw std::invalid_argument("ÃüÁî²»ÄÜÎª¿Õ");
+        throw std::invalid_argument("å‘½ä»¤ä¸èƒ½ä¸ºç©º");
     }
 
-    // ÏÈÖ´ÐÐ£¬Ö´ÐÐ³É¹¦ºó²Å½øÈëÀúÊ·Õ»
+    // å…ˆæ‰§è¡Œï¼Œæ‰§è¡ŒæˆåŠŸåŽæ‰è¿›å…¥åŽ†å²æ ˆ
     command->execute();
 
-    // ÐÂÃüÁî»áÊ¹Ô­À´µÄÖØ×öÀúÊ·Ê§Ð§
+    // æ–°å‘½ä»¤ä¼šä½¿åŽŸæ¥çš„é‡åšåŽ†å²å¤±æ•ˆ
     while (!redoStack.empty()) {
         redoStack.pop();
     }
@@ -25,7 +25,7 @@ bool HistoryManager::undo() {
         return false;
     }
 
-    // È¡³ö×î½üÖ´ÐÐµÄÃüÁî
+    // å–å‡ºæœ€è¿‘æ‰§è¡Œçš„å‘½ä»¤
     undoStack.top()->undo();
 
     redoStack.push(std::move(undoStack.top()));
@@ -39,10 +39,10 @@ bool HistoryManager::redo() {
         return false;
     }
 
-    // È¡³ö×î½ü³·ÏúµÄÃüÁî
+    // å–å‡ºæœ€è¿‘æ’¤é”€çš„å‘½ä»¤
     redoStack.top()->execute();
 
-    // ×ªÒÆ»Ø³·ÏúÕ»
+    // è½¬ç§»å›žæ’¤é”€æ ˆ
     undoStack.push(std::move(redoStack.top()));
     redoStack.pop();
 

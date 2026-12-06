@@ -18,12 +18,12 @@ ReplaceCommand::ReplaceCommand(
 
     if (line < 1 ||
         line > static_cast<int>(editor.getLines().size())) {
-        throw std::out_of_range("ĞĞºÅÔ½½ç");
+        throw std::out_of_range("è¡Œå·è¶Šç•Œ");
     }
 
     const std::string& target = editor.getLines()[line - 1];
 
-    // ÔİÊ±°´×Ö½Ú±£´æÔ­Ê¼ÎÄ±¾
+    // æš‚æ—¶æŒ‰å­—èŠ‚ä¿å­˜åŸå§‹æ–‡æœ¬
     oldText = target.substr(column - 1, length);
 }
 

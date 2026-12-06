@@ -5,11 +5,12 @@
 #include <istream>
 #include <ostream>
 #include <stdexcept>
+#include <string_view>
 #include <utility>
 #include <vector>
 
-// ½«°üº¬»»ĞĞ·ûµÄ×Ö·û´®²ğ·Ö³É¶àĞĞ¡£
-// ÀıÈç "abc\ndef" -> {"abc", "def"}
+// å°†åŒ…å«æ¢è¡Œç¬¦çš„å­—ç¬¦ä¸²æ‹†åˆ†æˆå¤šè¡Œã€‚
+// ä¾‹å¦‚ "abc\ndef" -> {"abc", "def"}
 // "abc\n" -> {"abc", ""}
 static std::vector<std::string> splitLines(
     const std::string& text
@@ -62,7 +63,7 @@ void TextEditor::display(std::ostream& output) const {
     }
 }
 
-// ×·¼ÓÒ»ĞĞ
+// è¿½åŠ ä¸€è¡Œ
 void TextEditor::append(const std::string& text) {
     lines.push_back(text);
     modified = true;
@@ -70,29 +71,29 @@ void TextEditor::append(const std::string& text) {
 
 void TextEditor::removeLastLine() {
     if (lines.empty()) {
-        throw std::out_of_range("Ã»ÓĞ¿ÉÉ¾³ıµÄĞĞ");
+        throw std::out_of_range("æ²¡æœ‰å¯åˆ é™¤çš„è¡Œ");
     }
 
     lines.pop_back();
     modified = true;
 }
 
-// ²åÈëÎÄ±¾
+// æ’å…¥æ–‡æœ¬
 void TextEditor::insert(
     int line,
     int column,
     const std::string& text
 ) {
-    // ¿ÕÎÄ±¾²»²úÉú±ä»¯
+    // ç©ºæ–‡æœ¬ä¸äº§ç”Ÿå˜åŒ–
     if (text.empty()) {
         return;
     }
 
-    // ¿ÕÎÄ¼şÖ»ÄÜÔÚ 1:1 ²åÈë
+    // ç©ºæ–‡ä»¶åªèƒ½åœ¨ 1:1 æ’å…¥
     if (lines.empty()) {
         if (line != 1 || column != 1) {
             throw std::out_of_range(
-                "¿ÕÎÄ¼şÖ»ÄÜÔÚ 1:1 Î»ÖÃ²åÈë"
+                "ç©ºæ–‡ä»¶åªèƒ½åœ¨ 1:1 ä½ç½®æ’å…¥"
             );
         }
 
@@ -101,27 +102,27 @@ void TextEditor::insert(
         return;
     }
 
-    // ¼ì²éĞĞºÅ
+    // æ£€æŸ¥è¡Œå·
     if (line < 1 || line > static_cast<int>(lines.size())) {
-        throw std::out_of_range("ĞĞºÅÔ½½ç");
+        throw std::out_of_range("è¡Œå·è¶Šç•Œ");
     }
 
     std::string& target = lines[line - 1];
 
-    // ¼ì²éÁĞºÅ£ºÔÊĞíÔÚ×îºóÒ»¸ö×Ö·ûÖ®ºó²åÈë
+    // æ£€æŸ¥åˆ—å·ï¼šå…è®¸åœ¨æœ€åä¸€ä¸ªå­—ç¬¦ä¹‹åæ’å…¥
     if (column < 1 ||
         column > static_cast<int>(target.size()) + 1) {
-        throw std::out_of_range("ÁĞºÅÔ½½ç");
+        throw std::out_of_range("åˆ—å·è¶Šç•Œ");
     }
 
-    // ×ª»»Îª C++ ×Ö·û´®ÏÂ±ê
+    // è½¬æ¢ä¸º C++ å­—ç¬¦ä¸²ä¸‹æ ‡
     std::size_t index = static_cast<std::size_t>(column - 1);
 
-    // ±£´æ²åÈëÎ»ÖÃÇ°ºóµÄÄÚÈİ
+    // ä¿å­˜æ’å…¥ä½ç½®å‰åçš„å†…å®¹
     std::string prefix = target.substr(0, index);
     std::string suffix = target.substr(index);
 
-    // ²ğ·Ö´ı²åÈëÎÄ±¾
+    // æ‹†åˆ†å¾…æ’å…¥æ–‡æœ¬
     std::vector<std::string> inserted = splitLines(text);
 
     if (inserted.size() == 1) {
@@ -130,16 +131,16 @@ void TextEditor::insert(
         return;
     }
 
-    // µÚÒ»ĞĞ½ÓÉÏÔ­ÎÄ±¾Ç°×º
+    // ç¬¬ä¸€è¡Œæ¥ä¸ŠåŸæ–‡æœ¬å‰ç¼€
     inserted.front() = prefix + inserted.front();
 
-    // ×îºóÒ»ĞĞ½ÓÉÏÔ­ÎÄ±¾ºó×º
+    // æœ€åä¸€è¡Œæ¥ä¸ŠåŸæ–‡æœ¬åç¼€
     inserted.back() += suffix;
 
-    // ÓÃµÚÒ»ĞĞÌæ»»Ô­ĞĞ
+    // ç”¨ç¬¬ä¸€è¡Œæ›¿æ¢åŸè¡Œ
     target = inserted.front();
 
-    // ½«Ê£ÓàĞĞ²åÈëÔ­ĞĞºóÃæ
+    // å°†å‰©ä½™è¡Œæ’å…¥åŸè¡Œåé¢
     lines.insert(
         lines.begin() + line,
         inserted.begin() + 1,
@@ -148,32 +149,32 @@ void TextEditor::insert(
     modified = true;
 }
 
-// É¾³ı×Ö·û£¬²»ÔÊĞí¿çĞĞ
+// åˆ é™¤å­—ç¬¦ï¼Œä¸å…è®¸è·¨è¡Œ
 void TextEditor::remove(
     int line,
     int column,
     int length
 ) {
     if (line < 1 || line > static_cast<int>(lines.size())) {
-        throw std::out_of_range("ĞĞºÅÔ½½ç");
+        throw std::out_of_range("è¡Œå·è¶Šç•Œ");
     }
 
     if (length < 0) {
-        throw std::invalid_argument("É¾³ı³¤¶È²»ÄÜÎª¸ºÊı");
+        throw std::invalid_argument("åˆ é™¤é•¿åº¦ä¸èƒ½ä¸ºè´Ÿæ•°");
     }
 
     std::string& target = lines[line - 1];
 
     if (column < 1 ||
         column > static_cast<int>(target.size()) + 1) {
-        throw std::out_of_range("ÁĞºÅÔ½½ç");
+        throw std::out_of_range("åˆ—å·è¶Šç•Œ");
     }
 
     std::size_t index = static_cast<std::size_t>(column - 1);
     std::size_t count = static_cast<std::size_t>(length);
 
     if (count > target.size() - index) {
-        throw std::out_of_range("É¾³ı³¤¶È³¬³öĞĞÎ²");
+        throw std::out_of_range("åˆ é™¤é•¿åº¦è¶…å‡ºè¡Œå°¾");
     }
 
     target.erase(index, count);
@@ -182,7 +183,7 @@ void TextEditor::remove(
     }
 }
 
-// Ìæ»»×Ö·û
+// æ›¿æ¢å­—ç¬¦
 void TextEditor::replace(
     int line,
     int column,
@@ -190,33 +191,33 @@ void TextEditor::replace(
     const std::string& text
 ) {
     if (line < 1 || line > static_cast<int>(lines.size())) {
-        throw std::out_of_range("ĞĞºÅÔ½½ç");
+        throw std::out_of_range("è¡Œå·è¶Šç•Œ");
     }
 
     if (length < 0) {
-        throw std::invalid_argument("Ìæ»»³¤¶È²»ÄÜÎª¸ºÊı");
+        throw std::invalid_argument("æ›¿æ¢é•¿åº¦ä¸èƒ½ä¸ºè´Ÿæ•°");
     }
 
     const std::string& target = lines[line - 1];
 
     if (column < 1 ||
         column > static_cast<int>(target.size()) + 1) {
-        throw std::out_of_range("ÁĞºÅÔ½½ç");
+        throw std::out_of_range("åˆ—å·è¶Šç•Œ");
     }
 
     std::size_t index = static_cast<std::size_t>(column - 1);
     std::size_t count = static_cast<std::size_t>(length);
 
     if (count > target.size() - index) {
-        throw std::out_of_range("Ìæ»»³¤¶È³¬³öĞĞÎ²");
+        throw std::out_of_range("æ›¿æ¢é•¿åº¦è¶…å‡ºè¡Œå°¾");
     }
 
-    // ÏÈÉ¾³ı£¬ÔÙÔÚÏàÍ¬Î»ÖÃ²åÈëĞÂÎÄ±¾
+    // å…ˆåˆ é™¤ï¼Œå†åœ¨ç›¸åŒä½ç½®æ’å…¥æ–°æ–‡æœ¬
     remove(line, column, length);
     insert(line, column, text);
 }
 
-// ÏÔÊ¾ÎÄ±¾
+// æ˜¾ç¤ºæ–‡æœ¬
 void TextEditor::show(int startLine, int endLine) const {
     if (lines.empty()) {
         return;
@@ -225,7 +226,7 @@ void TextEditor::show(int startLine, int endLine) const {
     if (startLine < 1 ||
         endLine < startLine ||
         endLine > static_cast<int>(lines.size())) {
-        throw std::out_of_range("ĞĞºÅ·¶Î§Ô½½ç");
+        throw std::out_of_range("è¡Œå·èŒƒå›´è¶Šç•Œ");
     }
 
     for (int i = startLine - 1; i < endLine; ++i) {
@@ -234,7 +235,7 @@ void TextEditor::show(int startLine, int endLine) const {
     }
 }
 
-// ÆÕÍ¨ TextEditor ²»¸ºÔğĞŞ¸Ä×´Ì¬
+// ä¿®æ”¹çŠ¶æ€ç”±ç¼–è¾‘å™¨è‡ªå·±ç»´æŠ¤
 bool TextEditor::isModified() const {
     return modified;
 }
@@ -243,9 +244,26 @@ void TextEditor::markSaved() {
     modified = false;
 }
 
+void TextEditor::markModified() {
+    modified = true;
+}
+
+bool TextEditor::isReadOnly() const {
+    return false;
+}
+
 const std::vector<std::string>& TextEditor::getLines() const {
     return lines;
 }
-void TextEditor::markModified() {
-    modified = true;
+
+std::size_t TextEditor::lineCount() const {
+    return lines.size();
+}
+
+std::string_view TextEditor::line(std::size_t index) const {
+    if (index >= lines.size()) {
+        throw std::out_of_range("è¡Œå·è¶Šç•Œ");
+    }
+
+    return std::string_view(lines[index]);
 }

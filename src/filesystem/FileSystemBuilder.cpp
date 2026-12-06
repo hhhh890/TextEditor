@@ -15,7 +15,7 @@ std::unique_ptr<Directory> FileSystemBuilder::build(
 
     if (!fs::exists(path, ec) || ec) {
         throw fs::filesystem_error(
-            "Â·¾¶²»´æÔÚ»òÎŞ·¨·ÃÎÊ",
+            "è·¯å¾„ä¸å­˜åœ¨æˆ–æ— æ³•è®¿é—®",
             path,
             ec ? ec : std::make_error_code(
                 std::errc::no_such_file_or_directory
@@ -24,7 +24,7 @@ std::unique_ptr<Directory> FileSystemBuilder::build(
     }
 
     if (!fs::is_directory(path, ec) || ec) {
-        throw std::invalid_argument("Ö¸¶¨Â·¾¶²»ÊÇÄ¿Â¼");
+        throw std::invalid_argument("æŒ‡å®šè·¯å¾„ä¸æ˜¯ç›®å½•");
     }
 
     return buildDirectory(path);
@@ -51,7 +51,7 @@ std::unique_ptr<Directory> FileSystemBuilder::buildDirectory(
 
     if (ec) {
         throw fs::filesystem_error(
-            "ÎŞ·¨¶ÁÈ¡Ä¿Â¼",
+            "æ— æ³•è¯»å–ç›®å½•",
             path,
             ec
         );
@@ -66,14 +66,14 @@ std::unique_ptr<Directory> FileSystemBuilder::buildDirectory(
 
         if (ec) {
             throw fs::filesystem_error(
-                "±éÀúÄ¿Â¼Ê§°Ü",
+                "éå†ç›®å½•å¤±è´¥",
                 path,
                 ec
             );
         }
     }
 
-    // °´Ãû³ÆÅÅĞò
+    // æŒ‰åç§°æ’åº
     std::sort(
         entries.begin(),
         entries.end(),
@@ -87,7 +87,7 @@ std::unique_ptr<Directory> FileSystemBuilder::buildDirectory(
     for (const auto& entry : entries) {
         std::error_code typeError;
 
-        // ·ûºÅÁ´½ÓÔİÊ±×÷ÎªÆÕÍ¨ÎÄ¼ş½ÚµãÏÔÊ¾£¬²»µİ¹é½øÈë
+        // ç¬¦å·é“¾æ¥æš‚æ—¶ä½œä¸ºæ™®é€šæ–‡ä»¶èŠ‚ç‚¹æ˜¾ç¤ºï¼Œä¸é€’å½’è¿›å…¥
         if (entry.is_symlink(typeError)) {
             directory->add(
                 std::make_unique<File>(
@@ -99,7 +99,7 @@ std::unique_ptr<Directory> FileSystemBuilder::buildDirectory(
 
         if (typeError) {
             throw fs::filesystem_error(
-                "ÎŞ·¨¶ÁÈ¡ÎÄ¼şÀàĞÍ",
+                "æ— æ³•è¯»å–æ–‡ä»¶ç±»å‹",
                 entry.path(),
                 typeError
             );
@@ -108,26 +108,26 @@ std::unique_ptr<Directory> FileSystemBuilder::buildDirectory(
         if (entry.is_directory(typeError)) {
             if (typeError) {
                 throw fs::filesystem_error(
-                    "ÎŞ·¨ÅĞ¶ÏÄ¿Â¼ÀàĞÍ",
+                    "æ— æ³•åˆ¤æ–­ç›®å½•ç±»å‹",
                     entry.path(),
                     typeError
                 );
             }
 
-            // ×ÓÄ¿Â¼£ºµİ¹é¹¹½¨ Directory
+            // å­ç›®å½•ï¼šé€’å½’æ„å»º Directory
             directory->add(
                 buildDirectory(entry.path())
             );
         } else {
             if (typeError) {
                 throw fs::filesystem_error(
-                    "ÎŞ·¨ÅĞ¶ÏÎÄ¼şÀàĞÍ",
+                    "æ— æ³•åˆ¤æ–­æ–‡ä»¶ç±»å‹",
                     entry.path(),
                     typeError
                 );
             }
 
-            // ÆÕÍ¨ÎÄ¼ş£º´´½¨ File
+            // æ™®é€šæ–‡ä»¶ï¼šåˆ›å»º File
             directory->add(
                 std::make_unique<File>(
                     entry.path().filename().string()

@@ -12,15 +12,15 @@ DeleteCommand::DeleteCommand(
       length(length) {
         if (line < 1 ||
             line > static_cast<int>(editor.getLines().size())) {
-            throw std::out_of_range("ĞĞºÅÔ½½ç");
+            throw std::out_of_range("è¡Œå·è¶Šç•Œ");
         }
 
         if (column < 1) {
-            throw std::out_of_range("ÁĞºÅÔ½½ç");
+            throw std::out_of_range("åˆ—å·è¶Šç•Œ");
         }
 
         if (length < 0) {
-            throw std::invalid_argument("É¾³ı³¤¶È²»ÄÜÎª¸ºÊı");
+            throw std::invalid_argument("åˆ é™¤é•¿åº¦ä¸èƒ½ä¸ºè´Ÿæ•°");
         }
 
         const std::string& target = editor.getLines()[line - 1];
@@ -28,10 +28,10 @@ DeleteCommand::DeleteCommand(
         const std::size_t count = static_cast<std::size_t>(length);
 
         if (index > target.size() || count > target.size() - index) {
-            throw std::out_of_range("É¾³ı·¶Î§³¬³öĞĞÎ²");
+            throw std::out_of_range("åˆ é™¤èŒƒå›´è¶…å‡ºè¡Œå°¾");
         }
 
-        // ÔİÊ±°´×Ö½Ú±£´æ±»É¾³ıÎÄ±¾
+        // æš‚æ—¶æŒ‰å­—èŠ‚ä¿å­˜è¢«åˆ é™¤æ–‡æœ¬
         text = target.substr(index, count);
     }
 

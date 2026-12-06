@@ -1,4 +1,9 @@
 Lab1：C++ 文本编辑器
+
+C++17 · CMake · 命令行 + ImGui 图形界面 · 命令模式撤销重做 · UTF-8
+
+![编辑器截图](docs/screenshot.png)
+
 当前阶段
 
 1. 项目搭建：C++17 + CMake
@@ -13,8 +18,11 @@ Lab1：C++ 文本编辑器
 ```
 
 └── TextEditor
-    ├── CmakeLists.txt
+    ├── CMakeLists.txt
     ├── README.md
+    ├── docs
+    │   ├── demo.txt
+    │   └── screenshot.png
     ├── include
     │   ├── command
     │   │   ├── AppendCommand.h
@@ -31,12 +39,19 @@ Lab1：C++ 文本编辑器
     │   │   └── TextEditor.h
     │   ├── decorator
     │   │   ├── EditorDecorator.h
-    │   │   └── ModifiedEditorDecorator.h
+    │   │   └── ReadOnlyEditorDecorator.h
+    │   ├── encoding
+    │   │   └── TextCodec.h
     │   ├── filesystem
     │   │   ├── Directory.h
     │   │   ├── File.h
     │   │   ├── FileSystemBuilder.h
     │   │   └── FileSystemComponent.h
+    │   ├── gui
+    │   │   ├── EditorPane.h
+    │   │   └── Screenshot.h
+    │   ├── view
+    │   │   └── ITextView.h
     │   ├── workspace
     │   │   ├── workspace.h
     │   │   └── workspaceConfig.h
@@ -56,17 +71,25 @@ Lab1：C++ 文本编辑器
     │   │   └── TextEditor.cpp
     │   ├── decorator
     │   │   ├── EditorDecorator.cpp
-    │   │   └── ModifiedEditorDecorator.cpp
+    │   │   └── ReadOnlyEditorDecorator.cpp
+    │   ├── encoding
+    │   │   └── TextCodec.cpp
     │   ├── filesystem
     │   │   ├── Directory.cpp
     │   │   ├── File.cpp
     │   │   └── FileSystemBuilder.cpp
+    │   ├── gui
+    │   │   ├── EditorPane.cpp
+    │   │   ├── Screenshot.cpp
+    │   │   └── main_gui.cpp
     │   ├── main.cpp
     │   ├── workspace
     │   │   └── workspace.cpp
     │   └── xml
     │       └── XmlEditor.cpp
     ├── tests
+    │   ├── encoding_test.cpp
+    │   ├── text_editor_test.cpp
     │   └── xml_editor_test.cpp
     └── work
 ```
@@ -101,7 +124,10 @@ flowchart TB
 
 流程图中的 `CommandParser`、`CommandManager`、`WorkspaceMemento`、`EventBus / Observer`、`Logger` 属于规划中的模块，当前实现尚未包含。
 
-ModifiedEditorDecorator：负责跟踪文件是否被修改
+ReadOnlyEditorDecorator：只读模式。拦截全部写操作与保存，读操作原样转发。这是装饰器的正当用法——客户端只认 `ITextEditor`，不按模式分支，行为由包装动态添加。
+
+修改状态（`isModified`）由编辑器自身维护，不再由装饰器另存一份，避免两处状态不同步。
+
 TextEditor：负责文本内容的编辑
 
 二、Workspace 需要实现什么？
@@ -138,6 +164,45 @@ TextEditor：负责文本内容的编辑
 为此 `IXmlEditor` 额外提供 `textOf`、`detachElement`、`reattach` 三个读/逆原语；`detachElement` 只序列化被摘下的那棵子树。每个命令还会恢复执行前的 `modified` 标志，因此撤销回保存点时文档重新变为"未修改"。
 
 XML 命令：`insert-before`、`append-child`、`edit-id`、`edit-text`、`delete <elementId>`、`xml-tree`。XML 编辑器支持实验要求的基础元素、双引号属性、唯一且非空的 `id` 和基本实体转义；注释、自闭合元素及混合内容不在当前解析范围内。拼写检查和编辑时长统计尚未接入。
+
+### 只读模式
+
+`readonly <path>` 以只读方式打开 `.txt` 文件：全部写操作与 `save` 都被拒绝，读操作照常。同一文件若已经以另一种模式打开，再次打开会明确报错，需要先 `close`。`.xml` 暂不支持只读打开。
+
+保存改为"先写 `.tmp` 再改名"：任何写入失败（含只读拒绝）都不会破坏原文件。
+
+## 编码与换行
+
+内存中的文档字节统一为 **UTF-8**，这样上层（编辑器、命令层、将来的 GUI 渲染）只需要面对一种编码。
+
+- **源码**统一 UTF-8，MSVC 用 `/utf-8` 编译（见 `CMakeLists.txt`）。不允许再出现 GBK 源文件。
+- **读入**由 `src/encoding/TextCodec.cpp` 归一：去掉 UTF-8 BOM；已是合法 UTF-8 的原样使用；否则在 Windows 上按系统代码页（CP936）转码；无法识别时报错，而不是静默写坏。
+- **写出**一律 UTF-8 无 BOM；XML 声明同步写 `encoding="UTF-8"`。
+- **换行**：读取走文本模式，内存中统一为 LF，因此 CRLF 文件保存后会变成 LF。
+- **控制台**：Windows 上启动时调用 `SetConsoleCP` / `SetConsoleOutputCP` 切到 UTF-8，否则中文输出乱码。
+
+已知限制：UTF-16 及其它编码不在识别范围内；GBK 中恰好构成合法 UTF-8 的字节序列会被误判为 UTF-8（概率极低）。
+
+## 图形界面（ImGui）
+
+第二个前端 `TextEditorGui`，用 Dear ImGui + GLFW + OpenGL3 渲染。依赖由 CMake `FetchContent` 自动拉取，无需手工安装；`-DTEXTEDITOR_BUILD_GUI=OFF` 可跳过。
+
+```
+cmake -S . -B build-vs18 -G "Visual Studio 18 2026" -A x64
+cmake --build build-vs18 --config Debug
+.\build-vs18\Debug\TextEditorGui.exe "<文件绝对路径>"
+```
+
+当前是**只读渲染**：行号栏、状态栏、滚动（含横向），键盘输入与光标在下一步接入。
+
+实现要点：
+
+- 渲染只依赖 `ITextView`（`lineCount()` + `line(i)`），拿不到缓冲区容器，因此渲染层无法改坏文档。
+- 中文字形按**文档实际用到的码点**构建字体图集（`documentCodePoints`），而不是加载全部两万多个 CJK 字形；不这样做 `辑` 这类字会显示成问号。
+- `--frames N`：渲染 N 帧后退出，用于无头冒烟测试。
+- `--screenshot out.bmp`：最后一帧回读帧缓冲写成 BMP，配合 `--frames` 使用。README 顶部那张图就是 `docs/demo.txt` 这样生成的。
+
+注：相对路径按 `work/` 目录解析（`WorkspaceConfig`），要打开任意位置的文件请传绝对路径。
 
 运行：
 ```

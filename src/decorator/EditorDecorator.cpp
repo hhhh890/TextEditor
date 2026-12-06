@@ -9,8 +9,9 @@ EditorDecorator::EditorDecorator(
 }
 
 void EditorDecorator::load(std::istream& input) {
+    // The wrapped editor decides the resulting modified state; a forwarding
+    // layer must not impose policy of its own.
     editor->load(input);
-    markSaved();
 }
 
 void EditorDecorator::save(std::ostream& output) const {
@@ -70,6 +71,18 @@ void EditorDecorator::markModified() {
     editor->markModified();
 }
 
+bool EditorDecorator::isReadOnly() const {
+    return editor->isReadOnly();
+}
+
 const std::vector<std::string>& EditorDecorator::getLines() const {
     return editor->getLines();
+}
+
+std::size_t EditorDecorator::lineCount() const {
+    return editor->lineCount();
+}
+
+std::string_view EditorDecorator::line(std::size_t index) const {
+    return editor->line(index);
 }

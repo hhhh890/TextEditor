@@ -11,16 +11,16 @@ private:
     std::stack<std::unique_ptr<ICommand>> redoStack;
 
 public:
-    // Ö´ĞĞĞÂÃüÁî²¢±£´æµ½³·ÏúÕ»
+    // æ‰§è¡Œæ–°å‘½ä»¤å¹¶ä¿å­˜åˆ°æ’¤é”€æ ˆ
     void executeCommand(std::unique_ptr<ICommand> command);
 
-    // ³·Ïú
+    // æ’¤é”€
     bool undo();
 
-    // ÖØ×ö
+    // é‡åš
     bool redo();
 
-    // Çå¿ÕÀúÊ·
+    // æ¸…ç©ºå†å²
     void clear();
 
     bool canUndo() const;

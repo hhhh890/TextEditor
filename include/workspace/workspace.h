@@ -12,24 +12,25 @@
 
 class Workspace {
 private:
-    // ¹ÜÀíËùÓĞÒÑ¾­´ò¿ªµÄÎÄ¼ş¼°Æä±à¼­Æ÷
+    // ç®¡ç†æ‰€æœ‰å·²ç»æ‰“å¼€çš„æ–‡ä»¶åŠå…¶ç¼–è¾‘å™¨
     std::map<std::string, std::unique_ptr<IEditor>> editors;
 
-    // Ã¿¸ö´ò¿ªµÄÎÄ¼şÓµÓĞ¶ÀÁ¢µÄ Undo/Redo ÀúÊ·
+    // æ¯ä¸ªæ‰“å¼€çš„æ–‡ä»¶æ‹¥æœ‰ç‹¬ç«‹çš„ Undo/Redo å†å²
     std::map<std::string, std::unique_ptr<HistoryManager>> histories;
 
-    // µ±Ç°ÕıÔÚ²Ù×÷µÄÎÄ¼ş
+    // å½“å‰æ­£åœ¨æ“ä½œçš„æ–‡ä»¶
     std::string activeFile;
 
-    // ¼ÇÂ¼ÎÄ¼ş×î½üÊ¹ÓÃË³Ğò
+    // è®°å½•æ–‡ä»¶æœ€è¿‘ä½¿ç”¨é¡ºåº
     std::vector<std::string> recentFiles;
 
     // Create an editor implementation based on the file extension.
     std::unique_ptr<IEditor> createEditor(
-        const std::filesystem::path& path
+        const std::filesystem::path& path,
+        AccessMode mode
     );
 
-    // ¸üĞÂÎÄ¼şµÄ×î½üÊ¹ÓÃË³Ğò
+    // æ›´æ–°æ–‡ä»¶çš„æœ€è¿‘ä½¿ç”¨é¡ºåº
     void updateRecentFiles(const std::string& filename);
 
 public:
@@ -38,40 +39,43 @@ public:
     // Resolve a user-supplied path against the default workspace.
     std::filesystem::path resolvePath(const std::string& path) const;
 
-    // ´ò¿ªÎÄ¼ş
-    void load(const std::string& filename);
+    // æ‰“å¼€æ–‡ä»¶
+    void load(
+        const std::string& filename,
+        AccessMode mode = AccessMode::ReadWrite
+    );
 
-    // ´´½¨²¢´ò¿ªÒ»¸ö¿ÕÎÄ¼ş
+    // åˆ›å»ºå¹¶æ‰“å¼€ä¸€ä¸ªç©ºæ–‡ä»¶
     void init(const std::string& filename);
 
-    // ±£´æÖ¸¶¨ÎÄ¼ş
+    // ä¿å­˜æŒ‡å®šæ–‡ä»¶
     void save(const std::string& filename);
 
-    // ±£´æËùÓĞÒÑ´ò¿ªÎÄ¼ş
+    // ä¿å­˜æ‰€æœ‰å·²æ‰“å¼€æ–‡ä»¶
     void saveAll();
 
-    // ¹Ø±ÕÎÄ¼ş£¬discardChanges ±íÊ¾ÊÇ·ñ·ÅÆúÎ´±£´æµÄĞŞ¸Ä
+    // å…³é—­æ–‡ä»¶ï¼ŒdiscardChanges è¡¨ç¤ºæ˜¯å¦æ”¾å¼ƒæœªä¿å­˜çš„ä¿®æ”¹
     bool close(const std::string& filename, bool discardChanges = false);
 
-    // ÇĞ»»µ±Ç°»î¶¯ÎÄ¼ş
+    // åˆ‡æ¢å½“å‰æ´»åŠ¨æ–‡ä»¶
     void setActiveFile(const std::string& filename);
 
-    // »ñÈ¡µ±Ç°»î¶¯±à¼­Æ÷
+    // è·å–å½“å‰æ´»åŠ¨ç¼–è¾‘å™¨
     IEditor* getActiveEditor();
 
-    // »ñÈ¡Ö¸¶¨ÎÄ¼şµÄ±à¼­Æ÷
+    // è·å–æŒ‡å®šæ–‡ä»¶çš„ç¼–è¾‘å™¨
     IEditor* getEditor(const std::string& filename);
 
-    // »ñÈ¡Ö¸¶¨ÎÄ¼şµÄÀúÊ·¹ÜÀíÆ÷
+    // è·å–æŒ‡å®šæ–‡ä»¶çš„å†å²ç®¡ç†å™¨
     HistoryManager* getHistoryManager(const std::string& filename);
 
-    // ÏÔÊ¾ÒÑ¾­´ò¿ªµÄÎÄ¼ş
+    // æ˜¾ç¤ºå·²ç»æ‰“å¼€çš„æ–‡ä»¶
     void listEditors() const;
 
-    // »ñÈ¡µ±Ç°»î¶¯ÎÄ¼şÃû
+    // è·å–å½“å‰æ´»åŠ¨æ–‡ä»¶å
     const std::string& getActiveFile() const;
 
-    // Ö´ĞĞÖ¸¶¨ÎÄ¼şµÄÃüÁî
+    // æ‰§è¡ŒæŒ‡å®šæ–‡ä»¶çš„å‘½ä»¤
     void executeCommand(
         const std::string& filename,
         std::unique_ptr<ICommand> command
@@ -80,7 +84,7 @@ public:
     void undo(const std::string& filename);
     void redo(const std::string& filename);
 
-    // Õë¶Ôµ±Ç°»î¶¯ÎÄ¼şµÄ¿ì½İ½Ó¿Ú£¬¹©ÃüÁî½âÎöÆ÷µ÷ÓÃ
+    // é’ˆå¯¹å½“å‰æ´»åŠ¨æ–‡ä»¶çš„å¿«æ·æ¥å£ï¼Œä¾›å‘½ä»¤è§£æå™¨è°ƒç”¨
     void executeActiveCommand(std::unique_ptr<ICommand> command);
     void undoActive();
     void redoActive();

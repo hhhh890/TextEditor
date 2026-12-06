@@ -1,6 +1,7 @@
 # Build output
 build/
 build-*/
+build-vs*/
 out/
 cmake-build-*/
 

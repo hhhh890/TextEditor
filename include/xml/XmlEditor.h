@@ -37,6 +37,7 @@ public:
     bool isModified() const override;
     void markSaved() override;
     void markModified() override;
+    bool isReadOnly() const override;
 
     void initializeEmpty() override;
     void insertBefore(

@@ -31,7 +31,11 @@ public:
     bool isModified() const override;
     void markSaved() override;
     void markModified() override;
+    bool isReadOnly() const override;
     const std::vector<std::string>& getLines() const override;
+
+    std::size_t lineCount() const override;
+    std::string_view line(std::size_t index) const override;
 };
 
 #endif

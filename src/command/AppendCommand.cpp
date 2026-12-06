@@ -11,10 +11,10 @@ AppendCommand::AppendCommand(
 }
 
 void AppendCommand::execute() {
-    // 记录执行前的行数
+    // 璁板綍鎵ц鍓嶇殑琛屾暟
     originalLineCount = editor.getLines().size();
 
-    // 执行追加
+    // 鎵ц杩藉姞
     editor.append(text);
 }
 
@@ -22,7 +22,7 @@ void AppendCommand::undo() {
     const auto& lines = editor.getLines();
 
     if (lines.size() != originalLineCount + 1) {
-        throw std::runtime_error("无法撤销追加操作");
+        throw std::runtime_error("鏃犳硶鎾ら攢杩藉姞鎿嶄綔");
     }
 
     editor.removeLastLine();

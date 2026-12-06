@@ -6,10 +6,10 @@ class ICommand {
 public:
     virtual ~ICommand() = default;
 
-    // 执行命令
+    // 鎵ц鍛戒护
     virtual void execute() = 0;
 
-    // 撤销命令
+    // 鎾ら攢鍛戒护
     virtual void undo() = 0;
 };
 

@@ -403,6 +403,10 @@ void XmlEditor::markModified() {
     modified = true;
 }
 
+bool XmlEditor::isReadOnly() const {
+    return false;
+}
+
 void XmlEditor::initializeEmpty() {
     root = std::make_unique<Element>();
     root->tagName = "root";

@@ -3,6 +3,13 @@
 
 #include <iosfwd>
 
+// How a file is opened. A read-only editor rejects every mutation while
+// keeping the same interface, so clients do not branch on the mode.
+enum class AccessMode {
+    ReadWrite,
+    ReadOnly
+};
+
 class IEditor {
 public:
     virtual ~IEditor() = default;
@@ -14,6 +21,10 @@ public:
     virtual bool isModified() const = 0;
     virtual void markSaved() = 0;
     virtual void markModified() = 0;
+
+    // Whether this editor rejects mutations. It is a property of the opened
+    // editor rather than of the client, so callers never pass the mode around.
+    virtual bool isReadOnly() const = 0;
 };
 
 #endif

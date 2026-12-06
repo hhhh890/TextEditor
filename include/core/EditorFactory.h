@@ -9,7 +9,8 @@
 class EditorFactory {
 public:
     static std::unique_ptr<IEditor> create(
-        const std::filesystem::path& path
+        const std::filesystem::path& path,
+        AccessMode mode = AccessMode::ReadWrite
     );
     static bool isXmlFile(const std::filesystem::path& path);
 };

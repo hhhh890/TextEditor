@@ -12,7 +12,7 @@ private:
     ITextEditor& editor;
     std::string text;
 
-    // 记录执行前的行数
+    // 璁板綍鎵ц鍓嶇殑琛屾暟
     std::size_t originalLineCount = 0;
 
 public:

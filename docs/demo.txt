@@ -1,0 +1,20 @@
+// TextEditor —— 多文件文本编辑器
+// C++17 · CMake · 命令模式撤销 · UTF-8
+
+#include "core/ITextEditor.h"
+
+int main() {
+    Workspace workspace;
+    workspace.load("notes.txt");
+
+    // 命令模式：每次编辑都可以撤销
+    workspace.executeActiveCommand(
+        std::make_unique<InsertCommand>(editor, 1, 1, "你好，世界")
+    );
+
+    workspace.undoActive();   // 撤销上一步
+    workspace.saveAll();      // 保存全部文件
+
+    std::cout << "编辑器已退出\n";
+    return 0;
+}

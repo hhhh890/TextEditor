@@ -15,7 +15,7 @@ void File::display(
     bool isLast
 ) const {
     std::cout << prefix
-              << (isLast ? "©¸©¤©¤ " : "©À©¤©¤ ")
+              << (isLast ? "â””â”€â”€ " : "â”œâ”€â”€ ")
               << name << '\n';
 }
 
