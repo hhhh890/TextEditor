@@ -37,6 +37,8 @@ public:
         int length,
         const std::string& text
     ) override;
+
+    std::string eraseRange(int line, int column, int length) override;
 };
 
 #endif

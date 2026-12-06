@@ -59,6 +59,10 @@ void EditorDecorator::show(int startLine, int endLine) const {
     editor->show(startLine, endLine);
 }
 
+std::string EditorDecorator::eraseRange(int line, int column, int length) {
+    return editor->eraseRange(line, column, length);
+}
+
 bool EditorDecorator::isModified() const {
     return editor->isModified();
 }

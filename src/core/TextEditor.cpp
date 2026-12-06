@@ -1,6 +1,8 @@
 
 #include "core/TextEditor.h"
 
+#include <algorithm>
+#include <cstddef>
 #include <iostream>
 #include <istream>
 #include <ostream>
@@ -254,6 +256,55 @@ bool TextEditor::isReadOnly() const {
 
 const std::vector<std::string>& TextEditor::getLines() const {
     return lines;
+}
+
+std::string TextEditor::eraseRange(int line, int column, int length) {
+    if (length < 0) {
+        throw std::invalid_argument("删除长度不能为负数");
+    }
+    if (line < 1 || line > static_cast<int>(lines.size())) {
+        throw std::out_of_range("行号越界");
+    }
+    if (column < 1 ||
+        column > static_cast<int>(lines[line - 1].size()) + 1) {
+        throw std::out_of_range("列号越界");
+    }
+    if (length == 0) {
+        return {};
+    }
+
+    std::string removed;
+    std::size_t currentLine = static_cast<std::size_t>(line - 1);
+    std::size_t currentIndex = static_cast<std::size_t>(column - 1);
+    std::size_t remaining = static_cast<std::size_t>(length);
+
+    while (remaining > 0) {
+        std::string& current = lines[currentLine];
+        const std::size_t available = current.size() - currentIndex;
+
+        if (available > 0) {
+            const std::size_t take = std::min(available, remaining);
+            removed.append(current, currentIndex, take);
+            current.erase(currentIndex, take);
+            remaining -= take;
+            if (remaining == 0) {
+                break;
+            }
+        }
+
+        // The cursor sits at the end of the line: consume the line break, which
+        // merges the next line into this one.
+        if (currentLine + 1 >= lines.size()) {
+            throw std::out_of_range("删除范围超出文档末尾");
+        }
+        removed.push_back('\n');
+        lines[currentLine] += lines[currentLine + 1];
+        lines.erase(lines.begin() + static_cast<std::ptrdiff_t>(currentLine + 1));
+        --remaining;
+    }
+
+    modified = true;
+    return removed;
 }
 
 std::size_t TextEditor::lineCount() const {

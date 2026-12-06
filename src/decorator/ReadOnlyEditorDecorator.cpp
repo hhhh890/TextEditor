@@ -43,6 +43,10 @@ void ReadOnlyEditorDecorator::replace(int, int, int, const std::string&) {
     reject();
 }
 
+std::string ReadOnlyEditorDecorator::eraseRange(int, int, int) {
+    reject();
+}
+
 bool ReadOnlyEditorDecorator::isReadOnly() const {
     return true;
 }

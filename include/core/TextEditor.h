@@ -31,6 +31,8 @@ public:
     ) override;
     void show(int startLine, int endLine) const override;
 
+    std::string eraseRange(int line, int column, int length) override;
+
     bool isModified() const override;
     void markSaved() override;
     void markModified() override;

@@ -1,5 +1,3 @@
-
-
 #ifndef DELETE_COMMAND_H
 #define DELETE_COMMAND_H
 
@@ -9,6 +7,8 @@
 #include <string>
 #include <stdexcept>
 
+// Deletes `length` bytes at (line, column), crossing line breaks. The removed
+// text is captured at execute time and is the command's inverse data.
 class DeleteCommand : public ICommand {
 private:
     ITextEditor& editor;
@@ -18,6 +18,8 @@ private:
     int length;
 
     std::string text;
+
+    bool wasModified = false;
 
 public:
     DeleteCommand(

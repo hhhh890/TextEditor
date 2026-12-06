@@ -1,6 +1,10 @@
+#include "command/DeleteCommand.h"
+#include "command/HistoryManager.h"
+#include "command/InsertCommand.h"
 #include "core/TextEditor.h"
 #include "decorator/ReadOnlyEditorDecorator.h"
 
+#include <cstdio>
 #include <memory>
 #include <sstream>
 #include <stdexcept>
@@ -146,13 +150,107 @@ void testDecoratorStaysTransparentThroughTheInterface() {
     );
 }
 
+void testEraseRangeCrossesLines() {
+    TextEditor editor;
+    std::istringstream input("ab\ncd\n");
+    editor.load(input);
+
+    const std::string removed = editor.eraseRange(1, 2, 3);
+    require(
+        removed == "b\nc",
+        "eraseRange must report exactly the removed bytes."
+    );
+    require(
+        editor.lineCount() == 1,
+        "Consuming one line break must merge two lines into one."
+    );
+    require(
+        editor.line(0) == "ad",
+        "The remaining text of both lines must be joined."
+    );
+}
+
+void testInsertCommandUndoSurvivesLineSplit() {
+    TextEditor editor;
+    std::istringstream input("AB\n");
+    editor.load(input);
+
+    HistoryManager history;
+    history.executeCommand(
+        std::make_unique<InsertCommand>(editor, 1, 2, "\nZ")
+    );
+    require(
+        editor.lineCount() == 2,
+        "Inserting a line break must split the line."
+    );
+    require(editor.line(0) == "A", "The first half must stay on line 1.");
+    require(editor.line(1) == "ZB", "The tail must move to line 2.");
+
+    require(history.undo(), "An insert that split a line must be undoable.");
+    require(editor.lineCount() == 1, "Undo must rejoin the split line.");
+    require(editor.line(0) == "AB", "Undo must restore the original text.");
+    require(
+        !editor.isModified(),
+        "Undoing back to the saved state must clear the modified flag."
+    );
+}
+
+void testDeleteCommandUndoRestoresAcrossLines() {
+    TextEditor editor;
+    std::istringstream input("hello\nworld\n");
+    editor.load(input);
+
+    HistoryManager history;
+    history.executeCommand(
+        std::make_unique<DeleteCommand>(editor, 1, 4, 4)
+    );
+    require(
+        editor.lineCount() == 1,
+        "A delete spanning a line break must merge the lines."
+    );
+    require(
+        editor.line(0) == "helorld",
+        "Only the requested bytes may disappear."
+    );
+
+    require(history.undo(), "A cross-line delete must be undoable.");
+    require(editor.lineCount() == 2, "Undo must restore the line break.");
+    require(
+        editor.line(0) == "hello" && editor.line(1) == "world",
+        "Undo must restore both lines exactly."
+    );
+}
+
 } // namespace
 
 int main() {
-    testEditorOwnsItsModifiedState();
-    testReadOnlyRejectsEveryMutation();
-    testReadOnlyRejectsSaving();
-    testReadOnlyStillReads();
-    testDecoratorStaysTransparentThroughTheInterface();
+    struct TestCase {
+        const char* name;
+        void (*run)();
+    };
+
+    const TestCase cases[] = {
+        {"editor owns its modified state", testEditorOwnsItsModifiedState},
+        {"read-only rejects mutations", testReadOnlyRejectsEveryMutation},
+        {"read-only rejects saving", testReadOnlyRejectsSaving},
+        {"read-only still reads", testReadOnlyStillReads},
+        {"decorator stays transparent", testDecoratorStaysTransparentThroughTheInterface},
+        {"eraseRange crosses lines", testEraseRangeCrossesLines},
+        {"insert undo survives line split", testInsertCommandUndoSurvivesLineSplit},
+        {"delete undo restores across lines", testDeleteCommandUndoRestoresAcrossLines},
+    };
+
+    for (const TestCase& test : cases) {
+        try {
+            test.run();
+            std::printf("ok    %s\n", test.name);
+        }
+        catch (const std::exception& error) {
+            std::printf("FAIL  %s: %s\n", test.name, error.what());
+            return 1;
+        }
+    }
+
+    std::printf("%d tests passed\n", static_cast<int>(sizeof(cases) / sizeof(cases[0])));
     return 0;
 }

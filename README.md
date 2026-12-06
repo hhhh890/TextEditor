@@ -49,6 +49,7 @@ C++17 · CMake · 命令行 + ImGui 图形界面 · 命令模式撤销重做 · 
     │   │   └── FileSystemComponent.h
     │   ├── gui
     │   │   ├── EditorPane.h
+    │   │   ├── EditorSession.h
     │   │   └── Screenshot.h
     │   ├── view
     │   │   └── ITextView.h
@@ -80,6 +81,8 @@ C++17 · CMake · 命令行 + ImGui 图形界面 · 命令模式撤销重做 · 
     │   │   └── FileSystemBuilder.cpp
     │   ├── gui
     │   │   ├── EditorPane.cpp
+    │   │   ├── EditorSession.cpp
+    │   │   ├── EditorSessionInput.cpp
     │   │   ├── Screenshot.cpp
     │   │   └── main_gui.cpp
     │   ├── main.cpp
@@ -88,6 +91,7 @@ C++17 · CMake · 命令行 + ImGui 图形界面 · 命令模式撤销重做 · 
     │   └── xml
     │       └── XmlEditor.cpp
     ├── tests
+    │   ├── editor_session_test.cpp
     │   ├── encoding_test.cpp
     │   ├── text_editor_test.cpp
     │   └── xml_editor_test.cpp
@@ -193,11 +197,22 @@ cmake --build build-vs18 --config Debug
 .\build-vs18\Debug\TextEditorGui.exe "<文件绝对路径>"
 ```
 
-当前是**只读渲染**：行号栏、状态栏、滚动（含横向），键盘输入与光标在下一步接入。
+可编辑：输入文字、删除、换行、撤销重做全部走命令层，和命令行前端用的是同一套 `ICommand` + `HistoryManager`。
+
+| 按键 | 作用 |
+| --- | --- |
+| 字符输入 / Enter | 插入（经 `InsertCommand`） |
+| Backspace / Delete | 删除一个码点，跨行时合并行 |
+| ← → ↑ ↓ / Home / End | 移动光标（按码点步进，中文不会被劈成半个） |
+| PageUp / PageDown | 翻页 |
+| Ctrl+Z / Ctrl+Y | 撤销 / 重做 |
+| Ctrl+S | 保存 |
+| 鼠标左键 | 点击定位光标 |
 
 实现要点：
 
 - 渲染只依赖 `ITextView`（`lineCount()` + `line(i)`），拿不到缓冲区容器，因此渲染层无法改坏文档。
+- 编辑操作在 `EditorSession` 里，**不依赖 ImGui**；`EditorSessionInput.cpp` 才负责读键盘。因此光标移动、中文删除、跨行合并、撤销这些行为可以用 `EditorSessionTests` 在无窗口环境下测试。
 - 中文字形按**文档实际用到的码点**构建字体图集（`documentCodePoints`），而不是加载全部两万多个 CJK 字形；不这样做 `辑` 这类字会显示成问号。
 - `--frames N`：渲染 N 帧后退出，用于无头冒烟测试。
 - `--screenshot out.bmp`：最后一帧回读帧缓冲写成 BMP，配合 `--frames` 使用。README 顶部那张图就是 `docs/demo.txt` 这样生成的。

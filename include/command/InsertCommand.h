@@ -1,4 +1,3 @@
-
 #ifndef INSERT_COMMAND_H
 #define INSERT_COMMAND_H
 
@@ -7,6 +6,8 @@
 
 #include <string>
 
+// Inserts text at (line, column). The text may contain line breaks; undo erases
+// exactly the bytes that were inserted, crossing lines when necessary.
 class InsertCommand : public ICommand {
 private:
     ITextEditor& editor;
@@ -15,6 +16,8 @@ private:
     int column;
 
     std::string text;
+
+    bool wasModified = false;
 
 public:
     InsertCommand(

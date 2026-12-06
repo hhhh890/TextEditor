@@ -60,6 +60,14 @@ if(BUILD_TESTING)
     add_executable(EncodingTests tests/encoding_test.cpp)
     target_link_libraries(EncodingTests PRIVATE texteditor_core)
     add_test(NAME EncodingTests COMMAND EncodingTests)
+
+    # The editing session is UI-independent, so it is testable without a window.
+    add_executable(EditorSessionTests
+        tests/editor_session_test.cpp
+        src/gui/EditorSession.cpp
+    )
+    target_link_libraries(EditorSessionTests PRIVATE texteditor_core)
+    add_test(NAME EditorSessionTests COMMAND EditorSessionTests)
 endif()
 
 # ---------------------------------------------------------------------------
@@ -108,6 +116,8 @@ if(TEXTEDITOR_BUILD_GUI)
     add_executable(TextEditorGui
         src/gui/main_gui.cpp
         src/gui/EditorPane.cpp
+        src/gui/EditorSession.cpp
+        src/gui/EditorSessionInput.cpp
         src/gui/Screenshot.cpp
     )
     target_link_libraries(TextEditorGui PRIVATE texteditor_core imgui_backend)

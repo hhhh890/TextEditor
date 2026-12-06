@@ -1,5 +1,7 @@
 #include "core/IEditor.h"
+#include "core/ITextEditor.h"
 #include "gui/EditorPane.h"
+#include "gui/EditorSession.h"
 #include "gui/Screenshot.h"
 #include "view/ITextView.h"
 #include "workspace/workspace.h"
@@ -110,14 +112,15 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    auto* view = dynamic_cast<ITextView*>(editor);
-    if (view == nullptr) {
+    auto* textEditor = dynamic_cast<ITextEditor*>(editor);
+    if (textEditor == nullptr) {
         std::fprintf(
             stderr,
-            "this document type cannot be rendered yet\n"
+            "this document type cannot be edited yet\n"
         );
         return 1;
     }
+    ITextView* view = textEditor;
 
     glfwSetErrorCallback(onGlfwError);
     if (!glfwInit()) {
@@ -192,6 +195,8 @@ int main(int argc, char** argv) {
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init(glslVersion);
 
+    gui::EditorSession session(workspace, *textEditor);
+
     const std::string title = documentTitle(workspace.getActiveFile());
     int renderedFrames = 0;
 
@@ -201,6 +206,10 @@ int main(int argc, char** argv) {
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
+
+        const bool focused =
+            glfwGetWindowAttrib(window, GLFW_FOCUSED) == GLFW_TRUE;
+        session.handleInput(focused);
 
         ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
         ImGui::SetNextWindowSize(io.DisplaySize);
@@ -215,12 +224,26 @@ int main(int argc, char** argv) {
             ImGuiWindowFlags_NoScrollbar
         );
 
+        gui::PaneState paneState;
+        paneState.caretLine = session.caret().line;
+        paneState.caretByteColumn = session.caret().column;
+        paneState.caretColumnInCodePoints =
+            session.caretColumnInCodePoints();
+
+        gui::PaneResult paneResult;
         gui::renderEditorPane(
             *view,
             title,
             editor->isModified(),
-            editor->isReadOnly()
+            editor->isReadOnly(),
+            paneState,
+            session.statusMessage(),
+            paneResult
         );
+
+        if (paneResult.caretRequested) {
+            session.moveCaretTo(paneResult.line, paneResult.byteColumn);
+        }
 
         ImGui::End();
         ImGui::Render();

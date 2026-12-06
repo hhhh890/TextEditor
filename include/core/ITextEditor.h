@@ -21,6 +21,12 @@ public:
         const std::string& text
     ) = 0;
     virtual void show(int startLine, int endLine) const = 0;
+
+    // Erases `length` bytes starting at (line, column), crossing line breaks
+    // freely (a newline counts as one byte). Returns the removed text, which is
+    // exactly the inverse data a caller needs to restore the document.
+    virtual std::string eraseRange(int line, int column, int length) = 0;
+
     virtual const std::vector<std::string>& getLines() const = 0;
 };
 

@@ -11,21 +11,34 @@ class ITextView;
 
 namespace gui {
 
-// Width of UTF-8 text measured in display cells: 2 for East Asian wide code
-// points, 1 otherwise, tabs expand to four cells. Not a full wcwidth table.
-std::size_t displayWidth(std::string_view text);
-
 // Unique code points the document actually uses, so the font atlas builds only
 // the glyphs this file needs instead of all ~21k CJK ideographs.
 std::vector<std::uint32_t> documentCodePoints(const ITextView& view);
 
-// Draws the document area with a line-number gutter, plus a status bar.
-// Read-only for now: keystrokes arrive together with the command layer.
+struct PaneState {
+    std::size_t caretLine = 0;
+    std::size_t caretByteColumn = 0;
+    std::size_t caretColumnInCodePoints = 1; // 1-based, for the status bar
+};
+
+// Filled when the user clicks inside the text area, so the caller can move the
+// caret without the pane needing to know about the editing session.
+struct PaneResult {
+    bool caretRequested = false;
+    std::size_t line = 0;
+    std::size_t byteColumn = 0;
+};
+
+// Draws the document with a line-number gutter, a caret, a status bar and
+// scroll-follows-caret behaviour.
 void renderEditorPane(
     const ITextView& view,
     const std::string& title,
     bool modified,
-    bool readOnly
+    bool readOnly,
+    const PaneState& state,
+    const std::string& statusMessage,
+    PaneResult& result
 );
 
 } // namespace gui

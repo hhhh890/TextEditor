@@ -1,4 +1,3 @@
-
 #include "command/InsertCommand.h"
 
 InsertCommand::InsertCommand(
@@ -14,6 +13,7 @@ InsertCommand::InsertCommand(
 }
 
 void InsertCommand::execute() {
+    wasModified = editor.isModified();
     editor.insert(line, column, text);
 }
 
@@ -22,10 +22,14 @@ void InsertCommand::undo() {
         return;
     }
 
-    // 删除刚刚插入的文本
-    editor.remove(
-        line,
-        column,
-        static_cast<int>(text.size())
-    );
+    // Erasing by byte count across lines removes exactly what was inserted.
+    // A within-line remove() would throw as soon as the insert split a line.
+    editor.eraseRange(line, column, static_cast<int>(text.size()));
+
+    if (wasModified) {
+        editor.markModified();
+    }
+    else {
+        editor.markSaved();
+    }
 }
