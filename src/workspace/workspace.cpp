@@ -59,26 +59,23 @@ void Workspace::load(const std::string& filename) {
         return;
     }
 
-    // 创建新的编辑器
+    // 文件必须已经存在；新建文件请使用 init，不再静默打开一个空文档
+    if (!std::filesystem::exists(path)) {
+        throw std::runtime_error("文件不存在：" + path);
+    }
+
     std::unique_ptr<IEditor> editor = createEditor(path);
 
-    // 判断文件是否存在
-    if (std::filesystem::exists(path)) {
-        std::ifstream input(path);
+    std::ifstream input(path);
 
-        if (!input.is_open()) {
-            throw std::runtime_error("无法打开文件：" + path);
-        }
-
-        editor->load(input);
-
-        // 文件加载完成，标记为未修改
-        editor->markSaved();
+    if (!input.is_open()) {
+        throw std::runtime_error("无法打开文件：" + path);
     }
-    else {
-        // 文件不存在：创建一个空编辑器，并标记为已修改
-        editor->markModified();
-    }
+
+    editor->load(input);
+
+    // 文件加载完成，标记为未修改
+    editor->markSaved();
 
     // 为这个文件创建独立的 Undo/Redo 历史管理器
     auto history = std::make_unique<HistoryManager>();
@@ -135,6 +132,10 @@ void Workspace::init(const std::string& filename) {
         return;
     }
 
+    // 确保父目录存在，否则首次运行时会创建失败
+    std::error_code createEc;
+    std::filesystem::create_directories(path.parent_path(), createEc);
+
     std::ofstream output(
         path,
         std::ios::out | std::ios::binary
@@ -161,6 +162,13 @@ void Workspace::save(const std::string& filename) {
     if (it == editors.end()) {
         throw std::runtime_error("文件尚未打开：" + path);
     }
+
+    // 确保父目录存在，否则保存到新目录时会失败
+    std::error_code createEc;
+    std::filesystem::create_directories(
+        std::filesystem::path(path).parent_path(),
+        createEc
+    );
 
     std::ofstream output(
         path,

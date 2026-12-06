@@ -5,11 +5,11 @@
 
 class WorkspaceConfig {
 public:
-    static const std::filesystem::path& getDefaultPath() {
-        static const std::filesystem::path path =
-            LR"(E:\cpp项目\c++文本编辑器\TextEditor\work)";
-
-        return path;
+    // Resolve the default workspace against the process working directory
+    // instead of a hard-coded absolute path, so the project stays portable.
+    // Run the editor from the repository root to use <repo>\work.
+    static std::filesystem::path getDefaultPath() {
+        return std::filesystem::current_path() / "work";
     }
 };
 

@@ -60,6 +60,10 @@ public:
         const std::string& text
     ) override;
     void deleteElement(const std::string& elementId) override;
+
+    std::string textOf(const std::string& elementId) const override;
+    DetachedNode detachElement(const std::string& elementId) override;
+    void reattach(const DetachedNode& node) override;
 };
 
 #endif

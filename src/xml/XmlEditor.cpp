@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstddef>
 #include <istream>
 #include <iterator>
 #include <ostream>
@@ -545,6 +546,80 @@ void XmlEditor::deleteElement(const std::string& elementId) {
         }
     );
     siblings.erase(position);
+    rebuildIndex();
+    markModified();
+}
+
+std::string XmlEditor::textOf(const std::string& elementId) const {
+    const auto elementIt = elementsById.find(elementId);
+    if (elementIt == elementsById.end()) {
+        throw std::runtime_error("Element does not exist: " + elementId);
+    }
+    return elementIt->second->text;
+}
+
+DetachedNode XmlEditor::detachElement(const std::string& elementId) {
+    const auto elementIt = elementsById.find(elementId);
+    if (elementIt == elementsById.end()) {
+        throw std::runtime_error("Element does not exist: " + elementId);
+    }
+
+    Element* element = elementIt->second;
+    if (!element->parent) {
+        throw std::runtime_error("Cannot detach the root element.");
+    }
+
+    auto& siblings = element->parent->children;
+    const auto position = std::find_if(
+        siblings.begin(),
+        siblings.end(),
+        [element](const std::unique_ptr<Element>& child) {
+            return child.get() == element;
+        }
+    );
+
+    DetachedNode detached;
+    detached.parentId = attributeValue(element->parent->attributes, "id");
+    detached.index = static_cast<std::size_t>(
+        std::distance(siblings.begin(), position)
+    );
+
+    std::ostringstream fragment;
+    serializeElement(*element, fragment, 0);
+    detached.fragment = fragment.str();
+
+    siblings.erase(position);
+    rebuildIndex();
+    markModified();
+    return detached;
+}
+
+void XmlEditor::reattach(const DetachedNode& node) {
+    const auto parentIt = elementsById.find(node.parentId);
+    if (parentIt == elementsById.end()) {
+        throw std::runtime_error(
+            "Parent element does not exist: " + node.parentId
+        );
+    }
+
+    XmlParser parser(node.fragment);
+    bool logHeader = false;
+    std::unique_ptr<Element> subtree = parser.parse(logHeader);
+
+    Element* parent = parentIt->second;
+    if (!parent->text.empty()) {
+        throw std::runtime_error(
+            "Cannot attach a child to an element containing text."
+        );
+    }
+
+    subtree->parent = parent;
+    auto& siblings = parent->children;
+    const std::size_t index = std::min(node.index, siblings.size());
+    siblings.insert(
+        siblings.begin() + static_cast<std::ptrdiff_t>(index),
+        std::move(subtree)
+    );
     rebuildIndex();
     markModified();
 }

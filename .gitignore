@@ -1,0 +1,39 @@
+# Build output
+build/
+build-*/
+out/
+cmake-build-*/
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+DartConfiguration.tcl
+install_manifest.txt
+
+# Visual Studio
+.vs/
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.user
+*.suo
+*.pdb
+*.ilk
+*.obj
+*.tlog
+*.lastbuildstate
+*.recipe
+*.log
+
+# Runtime data written by the editor (default workspace directory)
+work/
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

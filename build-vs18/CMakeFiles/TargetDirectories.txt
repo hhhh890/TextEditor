@@ -1,9 +1,0 @@
-E:/cpp项目/c++文本编辑器/TextEditor/build-vs18/CMakeFiles/TextEditor.dir
-E:/cpp项目/c++文本编辑器/TextEditor/build-vs18/CMakeFiles/Experimental.dir
-E:/cpp项目/c++文本编辑器/TextEditor/build-vs18/CMakeFiles/Nightly.dir
-E:/cpp项目/c++文本编辑器/TextEditor/build-vs18/CMakeFiles/Continuous.dir
-E:/cpp项目/c++文本编辑器/TextEditor/build-vs18/CMakeFiles/NightlyMemoryCheck.dir
-E:/cpp项目/c++文本编辑器/TextEditor/build-vs18/CMakeFiles/XmlEditorTests.dir
-E:/cpp项目/c++文本编辑器/TextEditor/build-vs18/CMakeFiles/RUN_TESTS.dir
-E:/cpp项目/c++文本编辑器/TextEditor/build-vs18/CMakeFiles/ALL_BUILD.dir
-E:/cpp项目/c++文本编辑器/TextEditor/build-vs18/CMakeFiles/ZERO_CHECK.dir

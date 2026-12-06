@@ -22,7 +22,7 @@ add_executable(TextEditor
     src/command/HistoryManager.cpp
     src/command/InsertCommand.cpp
     src/command/ReplaceCommand.cpp
-    src/command/XmlEditCommand.cpp
+    src/command/XmlEditCommands.cpp
 
     src/filesystem/File.cpp
     src/filesystem/Directory.cpp
@@ -39,7 +39,7 @@ if(BUILD_TESTING)
     add_executable(XmlEditorTests
         tests/xml_editor_test.cpp
         src/xml/XmlEditor.cpp
-        src/command/XmlEditCommand.cpp
+        src/command/XmlEditCommands.cpp
         src/command/HistoryManager.cpp
     )
     target_include_directories(XmlEditorTests PRIVATE

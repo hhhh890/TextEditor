@@ -23,7 +23,7 @@ Lab1：C++ 文本编辑器
     │   │   ├── ICommand.h
     │   │   ├── InsertCommand.h
     │   │   ├── ReplaceCommand.h
-    │   │   └── XmlEditCommand.h
+    │   │   └── XmlEditCommands.h
     │   ├── core
     │   │   ├── EditorFactory.h
     │   │   ├── IEditor.h
@@ -50,7 +50,7 @@ Lab1：C++ 文本编辑器
     │   │   ├── HistoryManager.cpp
     │   │   ├── InsertCommand.cpp
     │   │   ├── ReplaceCommand.cpp
-    │   │   └── XmlEditCommand.cpp
+    │   │   └── XmlEditCommands.cpp
     │   ├── core
     │   │   ├── EditorFactory.cpp
     │   │   └── TextEditor.cpp
@@ -99,6 +99,8 @@ flowchart TB
 
 ```
 
+流程图中的 `CommandParser`、`CommandManager`、`WorkspaceMemento`、`EventBus / Observer`、`Logger` 属于规划中的模块，当前实现尚未包含。
+
 ModifiedEditorDecorator：负责跟踪文件是否被修改
 TextEditor：负责文本内容的编辑
 
@@ -113,7 +115,7 @@ TextEditor：负责文本内容的编辑
 修改状态	判断文件是否尚未保存
 保存文件	将编辑器内容写入磁盘
 
-暂时不做日志、撤销重做、持久化工作区状态。这些会在后续模块实现。
+暂时不做日志和持久化工作区状态。撤销重做已由命令模式提供。
 
 ## XML 编辑器扩展
 
@@ -121,6 +123,19 @@ TextEditor：负责文本内容的编辑
 - `ITextEditor` 与 `IXmlEditor` 分别定义文件类型专属操作；`TextEditor` 和 `XmlEditor` 是并列实现。
 - `EditorFactory` 根据 `.txt` / `.xml` 扩展名创建对应编辑器。
 - `XmlEditor` 使用元素树和 `id -> element` 索引；XML 修改通过 `ICommand` 历史支持撤销/重做。
+
+### 可逆命令：撤销不带文档快照
+
+每个 XML 命令只记录自身的逆数据，撤销代价与被编辑的部分成正比，与文档总大小无关：
+
+| 命令 | 逆数据 | 撤销动作 |
+| --- | --- | --- |
+| `XmlInsertBeforeCommand` / `XmlAppendChildCommand` | 新节点 id | `detachElement(newId)` |
+| `XmlEditTextCommand` | 该节点的旧文本 | `editText(id, oldText)` |
+| `XmlEditIdCommand` | 旧 id | `editId(newId, oldId)` |
+| `XmlDeleteCommand` | `DetachedNode{parentId, index, fragment}` | `reattach(node)` 放回原位置 |
+
+为此 `IXmlEditor` 额外提供 `textOf`、`detachElement`、`reattach` 三个读/逆原语；`detachElement` 只序列化被摘下的那棵子树。每个命令还会恢复执行前的 `modified` 标志，因此撤销回保存点时文档重新变为"未修改"。
 
 XML 命令：`insert-before`、`append-child`、`edit-id`、`edit-text`、`delete <elementId>`、`xml-tree`。XML 编辑器支持实验要求的基础元素、双引号属性、唯一且非空的 `id` 和基本实体转义；注释、自闭合元素及混合内容不在当前解析范围内。拼写检查和编辑时长统计尚未接入。
 

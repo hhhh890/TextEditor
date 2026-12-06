@@ -4,7 +4,7 @@
 #include "command/InsertCommand.h"
 #include "command/DeleteCommand.h"
 #include "command/ReplaceCommand.h"
-#include "command/XmlEditCommand.h"
+#include "command/XmlEditCommands.h"
 #include "core/ITextEditor.h"
 #include "filesystem/FileSystemBuilder.h"
 #include "xml/IXmlEditor.h"
@@ -234,12 +234,7 @@ int main() {
                         );
                     }
                     workspace.executeActiveCommand(
-                        std::make_unique<XmlEditCommand>(
-                            *xmlEditor,
-                            [elementId](IXmlEditor& target) {
-                                target.deleteElement(elementId);
-                            }
-                        )
+                        std::make_unique<XmlDeleteCommand>(*xmlEditor, elementId)
                     );
                 }
                 else {
@@ -309,29 +304,15 @@ int main() {
 
                 if (command == "insert-before") {
                     workspace.executeActiveCommand(
-                        std::make_unique<XmlEditCommand>(
-                            xmlEditor,
-                            [tagName, newId, referenceId, text](
-                                IXmlEditor& target
-                            ) {
-                                target.insertBefore(
-                                    tagName, newId, referenceId, text
-                                );
-                            }
+                        std::make_unique<XmlInsertBeforeCommand>(
+                            xmlEditor, tagName, newId, referenceId, text
                         )
                     );
                 }
                 else {
                     workspace.executeActiveCommand(
-                        std::make_unique<XmlEditCommand>(
-                            xmlEditor,
-                            [tagName, newId, referenceId, text](
-                                IXmlEditor& target
-                            ) {
-                                target.appendChild(
-                                    tagName, newId, referenceId, text
-                                );
-                            }
+                        std::make_unique<XmlAppendChildCommand>(
+                            xmlEditor, tagName, newId, referenceId, text
                         )
                     );
                 }
@@ -352,11 +333,8 @@ int main() {
                     );
                 }
                 workspace.executeActiveCommand(
-                    std::make_unique<XmlEditCommand>(
-                        xmlEditor,
-                        [oldId, newId](IXmlEditor& target) {
-                            target.editId(oldId, newId);
-                        }
+                    std::make_unique<XmlEditIdCommand>(
+                        xmlEditor, oldId, newId
                     )
                 );
             }
@@ -376,11 +354,8 @@ int main() {
                 }
                 const std::string text = readOptionalQuotedText(iss);
                 workspace.executeActiveCommand(
-                    std::make_unique<XmlEditCommand>(
-                        xmlEditor,
-                        [elementId, text](IXmlEditor& target) {
-                            target.editText(elementId, text);
-                        }
+                    std::make_unique<XmlEditTextCommand>(
+                        xmlEditor, elementId, text
                     )
                 );
             }
