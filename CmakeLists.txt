@@ -1,0 +1,53 @@
+cmake_minimum_required(VERSION 3.16)
+
+project(TextEditor)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_executable(TextEditor
+    src/main.cpp
+    src/core/EditorFactory.cpp
+    src/core/TextEditor.cpp
+    src/xml/XmlEditor.cpp
+
+    src/decorator/EditorDecorator.cpp
+    src/decorator/ModifiedEditorDecorator.cpp
+
+    src/workspace/Workspace.cpp
+
+    src/command/AppendCommand.cpp
+    src/command/DeleteCommand.cpp
+    src/command/HistoryManager.cpp
+    src/command/InsertCommand.cpp
+    src/command/ReplaceCommand.cpp
+    src/command/XmlEditCommand.cpp
+
+    src/filesystem/File.cpp
+    src/filesystem/Directory.cpp
+    src/filesystem/FileSystemBuilder.cpp
+)
+
+# 关键：让编译器去 src 下找 "core/TextEditor.h" 这类 include
+target_include_directories(TextEditor PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
+)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(XmlEditorTests
+        tests/xml_editor_test.cpp
+        src/xml/XmlEditor.cpp
+        src/command/XmlEditCommand.cpp
+        src/command/HistoryManager.cpp
+    )
+    target_include_directories(XmlEditorTests PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    )
+    add_test(NAME XmlEditorTests COMMAND XmlEditorTests)
+endif()
+
+# if(MSVC)
+#     target_compile_options(TextEditor PRIVATE /utf-8)
+# endif()

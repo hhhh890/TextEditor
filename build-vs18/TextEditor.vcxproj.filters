@@ -1,0 +1,61 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="E:\cpp项目\c++文本编辑器\TextEditor\src\main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\cpp项目\c++文本编辑器\TextEditor\src\core\EditorFactory.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\cpp项目\c++文本编辑器\TextEditor\src\core\TextEditor.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\cpp项目\c++文本编辑器\TextEditor\src\xml\XmlEditor.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\cpp项目\c++文本编辑器\TextEditor\src\decorator\EditorDecorator.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\cpp项目\c++文本编辑器\TextEditor\src\decorator\ModifiedEditorDecorator.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\cpp项目\c++文本编辑器\TextEditor\src\workspace\Workspace.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\cpp项目\c++文本编辑器\TextEditor\src\command\AppendCommand.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\cpp项目\c++文本编辑器\TextEditor\src\command\DeleteCommand.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\cpp项目\c++文本编辑器\TextEditor\src\command\HistoryManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\cpp项目\c++文本编辑器\TextEditor\src\command\InsertCommand.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\cpp项目\c++文本编辑器\TextEditor\src\command\ReplaceCommand.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\cpp项目\c++文本编辑器\TextEditor\src\command\XmlEditCommand.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\cpp项目\c++文本编辑器\TextEditor\src\filesystem\File.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\cpp项目\c++文本编辑器\TextEditor\src\filesystem\Directory.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\cpp项目\c++文本编辑器\TextEditor\src\filesystem\FileSystemBuilder.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="E:\cpp项目\c++文本编辑器\TextEditor\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{565B7DAB-AE7E-3B29-9EFE-AD10A3527241}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

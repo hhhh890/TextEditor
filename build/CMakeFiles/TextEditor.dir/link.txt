@@ -1,0 +1,3 @@
+"D:\Program Files\Microsoft Visual Studio\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -E rm -f CMakeFiles\TextEditor.dir/objects.a
+D:\mingw64\mingw64\bin\ar.exe qc CMakeFiles\TextEditor.dir/objects.a @CMakeFiles\TextEditor.dir\objects1.rsp
+D:\mingw64\mingw64\bin\g++.exe -g -Wl,--whole-archive CMakeFiles\TextEditor.dir/objects.a -Wl,--no-whole-archive -o TextEditor.exe -Wl,--out-implib,libTextEditor.dll.a -Wl,--major-image-version,0,--minor-image-version,0 @CMakeFiles\TextEditor.dir\linkLibs.rsp

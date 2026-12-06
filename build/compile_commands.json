@@ -1,0 +1,122 @@
+[
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/TextEditor.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\TextEditor.dir\\src\\main.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\main.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/main.cpp",
+  "output": "CMakeFiles/TextEditor.dir/src/main.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/TextEditor.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\TextEditor.dir\\src\\core\\EditorFactory.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\core\\EditorFactory.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/core/EditorFactory.cpp",
+  "output": "CMakeFiles/TextEditor.dir/src/core/EditorFactory.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/TextEditor.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\TextEditor.dir\\src\\core\\TextEditor.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\core\\TextEditor.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/core/TextEditor.cpp",
+  "output": "CMakeFiles/TextEditor.dir/src/core/TextEditor.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/TextEditor.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\TextEditor.dir\\src\\xml\\XmlEditor.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\xml\\XmlEditor.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/xml/XmlEditor.cpp",
+  "output": "CMakeFiles/TextEditor.dir/src/xml/XmlEditor.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/TextEditor.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\TextEditor.dir\\src\\decorator\\EditorDecorator.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\decorator\\EditorDecorator.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/decorator/EditorDecorator.cpp",
+  "output": "CMakeFiles/TextEditor.dir/src/decorator/EditorDecorator.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/TextEditor.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\TextEditor.dir\\src\\decorator\\ModifiedEditorDecorator.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\decorator\\ModifiedEditorDecorator.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/decorator/ModifiedEditorDecorator.cpp",
+  "output": "CMakeFiles/TextEditor.dir/src/decorator/ModifiedEditorDecorator.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/TextEditor.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\TextEditor.dir\\src\\workspace\\Workspace.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\workspace\\Workspace.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/workspace/Workspace.cpp",
+  "output": "CMakeFiles/TextEditor.dir/src/workspace/Workspace.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/TextEditor.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\TextEditor.dir\\src\\command\\AppendCommand.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\command\\AppendCommand.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/command/AppendCommand.cpp",
+  "output": "CMakeFiles/TextEditor.dir/src/command/AppendCommand.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/TextEditor.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\TextEditor.dir\\src\\command\\DeleteCommand.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\command\\DeleteCommand.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/command/DeleteCommand.cpp",
+  "output": "CMakeFiles/TextEditor.dir/src/command/DeleteCommand.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/TextEditor.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\TextEditor.dir\\src\\command\\HistoryManager.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\command\\HistoryManager.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/command/HistoryManager.cpp",
+  "output": "CMakeFiles/TextEditor.dir/src/command/HistoryManager.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/TextEditor.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\TextEditor.dir\\src\\command\\InsertCommand.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\command\\InsertCommand.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/command/InsertCommand.cpp",
+  "output": "CMakeFiles/TextEditor.dir/src/command/InsertCommand.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/TextEditor.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\TextEditor.dir\\src\\command\\ReplaceCommand.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\command\\ReplaceCommand.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/command/ReplaceCommand.cpp",
+  "output": "CMakeFiles/TextEditor.dir/src/command/ReplaceCommand.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/TextEditor.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\TextEditor.dir\\src\\command\\XmlEditCommand.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\command\\XmlEditCommand.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/command/XmlEditCommand.cpp",
+  "output": "CMakeFiles/TextEditor.dir/src/command/XmlEditCommand.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/TextEditor.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\TextEditor.dir\\src\\filesystem\\File.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\filesystem\\File.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/filesystem/File.cpp",
+  "output": "CMakeFiles/TextEditor.dir/src/filesystem/File.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/TextEditor.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\TextEditor.dir\\src\\filesystem\\Directory.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\filesystem\\Directory.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/filesystem/Directory.cpp",
+  "output": "CMakeFiles/TextEditor.dir/src/filesystem/Directory.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/TextEditor.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\TextEditor.dir\\src\\filesystem\\FileSystemBuilder.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\filesystem\\FileSystemBuilder.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/filesystem/FileSystemBuilder.cpp",
+  "output": "CMakeFiles/TextEditor.dir/src/filesystem/FileSystemBuilder.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/XmlEditorTests.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\XmlEditorTests.dir\\tests\\xml_editor_test.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\tests\\xml_editor_test.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/tests/xml_editor_test.cpp",
+  "output": "CMakeFiles/XmlEditorTests.dir/tests/xml_editor_test.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/XmlEditorTests.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\XmlEditorTests.dir\\src\\xml\\XmlEditor.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\xml\\XmlEditor.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/xml/XmlEditor.cpp",
+  "output": "CMakeFiles/XmlEditorTests.dir/src/xml/XmlEditor.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/XmlEditorTests.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\XmlEditorTests.dir\\src\\command\\XmlEditCommand.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\command\\XmlEditCommand.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/command/XmlEditCommand.cpp",
+  "output": "CMakeFiles/XmlEditorTests.dir/src/command/XmlEditCommand.cpp.obj"
+},
+{
+  "directory": "E:/cpp项目/c++文本编辑器/TextEditor/build",
+  "command": "D:\\mingw64\\mingw64\\bin\\g++.exe  @CMakeFiles/XmlEditorTests.dir/includes_CXX.rsp -g -std=c++17 -o CMakeFiles\\XmlEditorTests.dir\\src\\command\\HistoryManager.cpp.obj -c E:\\cpp项目\\c++文本编辑器\\TextEditor\\src\\command\\HistoryManager.cpp",
+  "file": "E:/cpp项目/c++文本编辑器/TextEditor/src/command/HistoryManager.cpp",
+  "output": "CMakeFiles/XmlEditorTests.dir/src/command/HistoryManager.cpp.obj"
+}
+]

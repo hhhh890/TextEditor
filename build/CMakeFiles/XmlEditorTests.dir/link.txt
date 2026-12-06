@@ -1,0 +1,3 @@
+"D:\Program Files\Microsoft Visual Studio\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -E rm -f CMakeFiles\XmlEditorTests.dir/objects.a
+D:\mingw64\mingw64\bin\ar.exe qc CMakeFiles\XmlEditorTests.dir/objects.a @CMakeFiles\XmlEditorTests.dir\objects1.rsp
+D:\mingw64\mingw64\bin\g++.exe -g -Wl,--whole-archive CMakeFiles\XmlEditorTests.dir/objects.a -Wl,--no-whole-archive -o XmlEditorTests.exe -Wl,--out-implib,libXmlEditorTests.dll.a -Wl,--major-image-version,0,--minor-image-version,0 @CMakeFiles\XmlEditorTests.dir\linkLibs.rsp

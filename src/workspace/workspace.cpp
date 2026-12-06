@@ -1,0 +1,367 @@
+
+#include "workspace/Workspace.h"
+
+#include "core/EditorFactory.h"
+#include "xml/IXmlEditor.h"
+#include "workspace/WorkspaceConfig.h"
+#include "filesystem/FileSystemBuilder.h"
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <stdexcept>
+#include <utility>
+#include <iostream>
+
+std::filesystem::path Workspace::resolvePath(
+    const std::string& path
+) const {
+    std::filesystem::path resolved(path);
+
+    if (resolved.empty()) {
+        resolved = WorkspaceConfig::getDefaultPath();
+    }
+    else if (!resolved.is_absolute()) {
+        resolved = WorkspaceConfig::getDefaultPath() / resolved;
+    }
+
+    return std::filesystem::absolute(resolved).lexically_normal();
+}
+
+// 创建一个带修改状态跟踪功能的编辑器
+std::unique_ptr<IEditor> Workspace::createEditor(
+    const std::filesystem::path& path
+) {
+    return EditorFactory::create(path);
+}
+
+// 更新文件的最近使用顺序
+void Workspace::updateRecentFiles(const std::string& filename) {
+    // 如果文件已经存在于最近使用列表中，先删除旧记录
+    recentFiles.erase(
+        std::remove(recentFiles.begin(), recentFiles.end(), filename),
+        recentFiles.end()
+    );
+
+    // 将当前文件放到列表最前面
+    recentFiles.insert(recentFiles.begin(), filename);
+}
+
+// 加载文件
+void Workspace::load(const std::string& filename) {
+    const std::string path = resolvePath(filename).string();
+
+    // 如果文件已经打开，直接切换过去
+    auto existing = editors.find(path);
+
+    if (existing != editors.end()) {
+        activeFile = path;
+        updateRecentFiles(path);
+        return;
+    }
+
+    // 创建新的编辑器
+    std::unique_ptr<IEditor> editor = createEditor(path);
+
+    // 判断文件是否存在
+    if (std::filesystem::exists(path)) {
+        std::ifstream input(path);
+
+        if (!input.is_open()) {
+            throw std::runtime_error("无法打开文件：" + path);
+        }
+
+        editor->load(input);
+
+        // 文件加载完成，标记为未修改
+        editor->markSaved();
+    }
+    else {
+        // 文件不存在：创建一个空编辑器，并标记为已修改
+        editor->markModified();
+    }
+
+    // 为这个文件创建独立的 Undo/Redo 历史管理器
+    auto history = std::make_unique<HistoryManager>();
+
+    // 将编辑器和历史管理器交给 Workspace 管理
+    editors.emplace(path, std::move(editor));
+    histories.emplace(path, std::move(history));
+
+    // 设置当前活动文件
+    activeFile = path;
+
+    // 更新最近使用顺序
+    updateRecentFiles(path);
+}
+
+void Workspace::init(const std::string& filename) {
+    const std::filesystem::path path = resolvePath(filename);
+    const std::string pathKey = path.string();
+
+    if (editors.find(pathKey) != editors.end()) {
+        throw std::runtime_error("文件已经打开：" + pathKey);
+    }
+
+    std::error_code ec;
+
+    if (std::filesystem::exists(path, ec)) {
+        throw std::runtime_error("文件已存在：" + path.string());
+    }
+
+    if (ec) {
+        throw std::filesystem::filesystem_error(
+            "无法检查文件路径",
+            path,
+            ec
+        );
+    }
+
+    if (EditorFactory::isXmlFile(path)) {
+        std::unique_ptr<IEditor> editor = createEditor(path);
+        auto* xmlEditor = dynamic_cast<IXmlEditor*>(editor.get());
+        if (!xmlEditor) {
+            throw std::logic_error(
+                "XML editor factory returned an invalid editor."
+            );
+        }
+        xmlEditor->initializeEmpty();
+        editor->markModified();
+
+        auto history = std::make_unique<HistoryManager>();
+        editors.emplace(pathKey, std::move(editor));
+        histories.emplace(pathKey, std::move(history));
+        activeFile = pathKey;
+        updateRecentFiles(pathKey);
+        return;
+    }
+
+    std::ofstream output(
+        path,
+        std::ios::out | std::ios::binary
+    );
+
+    if (!output.is_open()) {
+        throw std::runtime_error("无法创建文件：" + path.string());
+    }
+
+    output.close();
+
+    if (!output) {
+        throw std::runtime_error("创建文件失败：" + path.string());
+    }
+
+    load(pathKey);
+}
+
+// 保存指定文件
+void Workspace::save(const std::string& filename) {
+    const std::string path = resolvePath(filename).string();
+    auto it = editors.find(path);
+
+    if (it == editors.end()) {
+        throw std::runtime_error("文件尚未打开：" + path);
+    }
+
+    std::ofstream output(
+        path,
+        std::ios::out | std::ios::trunc | std::ios::binary
+    );
+
+    if (!output.is_open()) {
+        throw std::runtime_error("无法保存文件：" + path);
+    }
+
+    it->second->save(output);
+
+    output.close();
+
+    if (!output) {
+        throw std::runtime_error("写入文件失败：" + path);
+    }
+
+    // 保存成功后，清除修改状态
+    it->second->markSaved();
+}
+
+// 保存所有已经打开的文件
+void Workspace::saveAll() {
+    for (const auto& item : editors) {
+        save(item.first);
+    }
+}
+
+
+// 关闭文件
+bool Workspace::close(
+    const std::string& filename,
+    bool discardChanges
+) {
+    const std::string path = resolvePath(filename).string();
+    auto it = editors.find(path);
+
+    if (it == editors.end()) {
+        throw std::runtime_error("文件尚未打开：" + path);
+    }
+
+    // 如果文件有未保存的修改，且不允许直接放弃，则拒绝关闭
+    if (it->second->isModified() && !discardChanges) {
+        return false;
+    }
+
+    // 从文件管理表和历史记录表中移除
+    editors.erase(it);
+    histories.erase(path);
+
+    // 从最近使用列表中移除
+    recentFiles.erase(
+        std::remove(recentFiles.begin(), recentFiles.end(), path),
+        recentFiles.end()
+    );
+
+    // 如果关闭的是当前活动文件，切换到最近使用的文件
+    if (activeFile == path) {
+        if (!recentFiles.empty()) {
+            activeFile = recentFiles.front();
+        }
+        else {
+            activeFile.clear();
+        }
+    }
+
+    return true;
+}
+
+// 设置当前活动文件
+void Workspace::setActiveFile(const std::string& filename) {
+    const std::string path = resolvePath(filename).string();
+
+    if (editors.find(path) == editors.end()) {
+        throw std::runtime_error("文件尚未打开：" + path);
+    }
+
+    activeFile = path;
+    updateRecentFiles(path);
+}
+
+// 获取当前活动编辑器
+IEditor* Workspace::getActiveEditor() {
+    if (activeFile.empty()) {
+        return nullptr;
+    }
+
+    return getEditor(activeFile);
+}
+
+// 获取指定文件的编辑器
+IEditor* Workspace::getEditor(const std::string& filename) {
+    const std::string path = resolvePath(filename).string();
+    auto it = editors.find(path);
+
+    if (it == editors.end()) {
+        return nullptr;
+    }
+
+    return it->second.get();
+}
+
+// 获取指定文件的历史管理器
+HistoryManager* Workspace::getHistoryManager(const std::string& filename) {
+    const std::string path = resolvePath(filename).string();
+    auto it = histories.find(path);
+
+    if (it == histories.end()) {
+        return nullptr;
+    }
+
+    return it->second.get();
+}
+
+// 显示已经打开的文件
+void Workspace::listEditors() const {
+    if (editors.empty()) {
+        std::cout << "当前没有打开的文件。\n";
+        return;
+    }
+
+    std::cout << "当前打开的文件：\n";
+
+    for (const auto& item : editors) {
+        std::cout << (item.first == activeFile ? "* " : "  ")
+                  << item.first;
+
+        if (item.second->isModified()) {
+            std::cout << " [已修改]";
+        }
+
+        std::cout << '\n';
+    }
+}
+
+// 获取当前活动文件名
+const std::string& Workspace::getActiveFile() const {
+    return activeFile;
+}
+
+void Workspace::executeCommand(
+    const std::string& filename,
+    std::unique_ptr<ICommand> command
+) {
+    const std::string path = resolvePath(filename).string();
+
+    if (editors.find(path) == editors.end()) {
+        throw std::runtime_error("文件尚未打开：" + path);
+    }
+
+    auto history = histories.find(path);
+
+    if (history == histories.end()) {
+        throw std::runtime_error("文件的历史管理器不存在：" + path);
+    }
+
+    history->second->executeCommand(std::move(command));
+}
+
+void Workspace::undo(const std::string& filename) {
+    const std::string path = resolvePath(filename).string();
+    auto history = histories.find(path);
+
+    if (history == histories.end()) {
+        throw std::runtime_error("文件尚未打开或历史管理器不存在：" + path);
+    }
+
+    history->second->undo();
+}
+void Workspace::redo(const std::string& filename) {
+    const std::string path = resolvePath(filename).string();
+    auto history = histories.find(path);
+
+    if (history == histories.end()) {
+        throw std::runtime_error("文件尚未打开或历史管理器不存在：" + path);
+    }
+
+    history->second->redo();
+}
+
+// 执行当前活动文件的命令
+void Workspace::executeActiveCommand(std::unique_ptr<ICommand> command) {
+    if (activeFile.empty()) {
+        throw std::runtime_error("当前没有活动文件");
+    }
+    executeCommand(activeFile, std::move(command));
+}
+
+// 撤销当前活动文件的最近一次编辑
+void Workspace::undoActive() {
+    if (activeFile.empty()) {
+        throw std::runtime_error("当前没有活动文件");
+    }
+    undo(activeFile);
+}
+
+// 重做当前活动文件最近一次撤销的编辑
+void Workspace::redoActive() {
+    if (activeFile.empty()) {
+        throw std::runtime_error("当前没有活动文件");
+    }
+    redo(activeFile);
+}

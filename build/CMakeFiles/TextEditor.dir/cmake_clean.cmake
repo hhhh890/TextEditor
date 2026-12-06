@@ -1,0 +1,43 @@
+file(REMOVE_RECURSE
+  "CMakeFiles/TextEditor.dir/src/command/AppendCommand.cpp.obj"
+  "CMakeFiles/TextEditor.dir/src/command/AppendCommand.cpp.obj.d"
+  "CMakeFiles/TextEditor.dir/src/command/DeleteCommand.cpp.obj"
+  "CMakeFiles/TextEditor.dir/src/command/DeleteCommand.cpp.obj.d"
+  "CMakeFiles/TextEditor.dir/src/command/HistoryManager.cpp.obj"
+  "CMakeFiles/TextEditor.dir/src/command/HistoryManager.cpp.obj.d"
+  "CMakeFiles/TextEditor.dir/src/command/InsertCommand.cpp.obj"
+  "CMakeFiles/TextEditor.dir/src/command/InsertCommand.cpp.obj.d"
+  "CMakeFiles/TextEditor.dir/src/command/ReplaceCommand.cpp.obj"
+  "CMakeFiles/TextEditor.dir/src/command/ReplaceCommand.cpp.obj.d"
+  "CMakeFiles/TextEditor.dir/src/command/XmlEditCommand.cpp.obj"
+  "CMakeFiles/TextEditor.dir/src/command/XmlEditCommand.cpp.obj.d"
+  "CMakeFiles/TextEditor.dir/src/core/EditorFactory.cpp.obj"
+  "CMakeFiles/TextEditor.dir/src/core/EditorFactory.cpp.obj.d"
+  "CMakeFiles/TextEditor.dir/src/core/TextEditor.cpp.obj"
+  "CMakeFiles/TextEditor.dir/src/core/TextEditor.cpp.obj.d"
+  "CMakeFiles/TextEditor.dir/src/decorator/EditorDecorator.cpp.obj"
+  "CMakeFiles/TextEditor.dir/src/decorator/EditorDecorator.cpp.obj.d"
+  "CMakeFiles/TextEditor.dir/src/decorator/ModifiedEditorDecorator.cpp.obj"
+  "CMakeFiles/TextEditor.dir/src/decorator/ModifiedEditorDecorator.cpp.obj.d"
+  "CMakeFiles/TextEditor.dir/src/filesystem/Directory.cpp.obj"
+  "CMakeFiles/TextEditor.dir/src/filesystem/Directory.cpp.obj.d"
+  "CMakeFiles/TextEditor.dir/src/filesystem/File.cpp.obj"
+  "CMakeFiles/TextEditor.dir/src/filesystem/File.cpp.obj.d"
+  "CMakeFiles/TextEditor.dir/src/filesystem/FileSystemBuilder.cpp.obj"
+  "CMakeFiles/TextEditor.dir/src/filesystem/FileSystemBuilder.cpp.obj.d"
+  "CMakeFiles/TextEditor.dir/src/main.cpp.obj"
+  "CMakeFiles/TextEditor.dir/src/main.cpp.obj.d"
+  "CMakeFiles/TextEditor.dir/src/workspace/Workspace.cpp.obj"
+  "CMakeFiles/TextEditor.dir/src/workspace/Workspace.cpp.obj.d"
+  "CMakeFiles/TextEditor.dir/src/xml/XmlEditor.cpp.obj"
+  "CMakeFiles/TextEditor.dir/src/xml/XmlEditor.cpp.obj.d"
+  "TextEditor.exe"
+  "TextEditor.exe.manifest"
+  "TextEditor.pdb"
+  "libTextEditor.dll.a"
+)
+
+# Per-language clean rules from dependency scanning.
+foreach(lang CXX)
+  include(CMakeFiles/TextEditor.dir/cmake_clean_${lang}.cmake OPTIONAL)
+endforeach()
